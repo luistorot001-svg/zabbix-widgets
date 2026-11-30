@@ -1,0 +1,188 @@
+/*
+ * Widget "Acceso directo".
+ * Zabbix pone en <html> el atributo color-scheme="light|dark" según el tema del usuario,
+ * así que los colores por defecto se adaptan solos al tema claro u oscuro.
+ */
+.scw {
+	--scw-visual-size: 40;
+	--scw-text-size: 16;
+	--scw-accent: #1f6fd1;
+	--scw-hover: rgba(31, 111, 209, .08);
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: 100%;
+	box-sizing: border-box;
+	padding: 8px 12px;
+	overflow: hidden;
+	container-type: size;
+	color: var(--scw-text-color, inherit);
+	background-color: var(--scw-bg, transparent);
+	text-decoration: none !important;
+	transition: background-color .15s ease, filter .15s ease;
+}
+
+html[color-scheme="dark"] .scw {
+	--scw-accent: #5ea6ee;
+	--scw-hover: rgba(94, 166, 238, .10);
+}
+
+/* Icono o imagen arriba del texto. */
+.scw.scw-vertical {
+	flex-direction: column;
+	text-align: center;
+}
+
+/* Icono o imagen a la izquierda del texto. */
+.scw.scw-horizontal {
+	flex-direction: row;
+	justify-content: flex-start;
+	gap: 14px;
+	padding: 8px 16px;
+	text-align: left;
+}
+
+/* Con enlace: se resalta al pasar el mouse. */
+.scw.scw-link:hover {
+	background-color: var(--scw-hover);
+}
+
+.scw.scw-link.scw-has-bg:hover {
+	background-color: var(--scw-bg);
+	filter: brightness(1.08);
+}
+
+.scw.scw-link:focus-visible {
+	outline: 2px solid var(--scw-accent);
+	outline-offset: -2px;
+}
+
+.scw.scw-link:hover .scw-label {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* Icono o imagen */
+.scw-visual {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 0;
+	min-height: 0;
+}
+
+.scw-icon {
+	color: var(--scw-icon-color, var(--scw-accent));
+}
+
+.scw-icon svg {
+	display: block;
+	width: calc(var(--scw-visual-size) * 1cqmin);
+	height: calc(var(--scw-visual-size) * 1cqmin);
+}
+
+.scw-link .scw-icon svg {
+	transition: transform .15s ease;
+}
+
+.scw-link:hover .scw-icon svg {
+	transform: scale(1.06);
+}
+
+.scw-image {
+	height: calc(var(--scw-visual-size) * 1cqh);
+}
+
+.scw-image img {
+	display: block;
+	height: 100%;
+	max-width: 100%;
+	object-fit: contain;
+}
+
+.scw.scw-vertical .scw-image {
+	width: 100%;
+}
+
+.scw.scw-vertical .scw-image img {
+	width: 100%;
+}
+
+.scw.scw-horizontal .scw-image {
+	max-width: 45cqw;
+}
+
+.scw.scw-horizontal .scw-image img {
+	width: auto;
+}
+
+/* Solo imagen (sin texto): el tamaño cuenta sobre el alto y el ancho del widget. */
+.scw.scw-only-visual .scw-image {
+	width: calc(var(--scw-visual-size) * 1cqw);
+	max-width: none;
+}
+
+.scw.scw-only-visual .scw-image img {
+	width: 100%;
+}
+
+/* Imagen distinta para el tema oscuro (si se configuró). */
+.scw-img-dark {
+	display: none !important;
+}
+
+html[color-scheme="dark"] .scw-img-light {
+	display: none !important;
+}
+
+html[color-scheme="dark"] .scw-img-dark {
+	display: block !important;
+}
+
+.scw-image-missing {
+	width: auto !important;
+	height: auto;
+	padding: 6px 10px;
+	border: 1px dashed currentColor;
+	border-radius: 4px;
+	font-size: 12px;
+	opacity: .7;
+}
+
+/* Textos */
+.scw-texts {
+	min-width: 0;
+	max-width: 100%;
+	line-height: 1.15;
+}
+
+.scw-label {
+	font-size: max(12px, calc(var(--scw-text-size) * 1cqh));
+	font-weight: 600;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.scw-description {
+	margin-top: 3px;
+	font-size: max(11px, calc(var(--scw-text-size) * .6cqh));
+	opacity: .75;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.scw,
+	.scw-link .scw-icon svg {
+		transition: none;
+	}
+
+	.scw-link:hover .scw-icon svg {
+		transform: none;
+	}
+}
