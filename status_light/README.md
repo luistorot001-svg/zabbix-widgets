@@ -7,6 +7,13 @@ estado de un servicio, de un enlace WAN, de un túnel, etc.
 
 ![Vista previa](docs/preview.png)
 
+## Idioma
+
+El widget sigue el idioma de cada usuario de Zabbix (**User settings › Profile › Language**):
+en español si lo tiene en español y en inglés con cualquier otro idioma. Cambia el nombre del widget,
+el formulario de configuración y los textos por defecto (`SIN DATOS` / `NO DATA`). Si escribes tus
+propios textos UP/DOWN/sin datos, se muestran tal cual en cualquier idioma.
+
 ## Requisitos
 
 - Zabbix 7.0 (frontend con `manifest_version` 2.0). No funciona en 6.0.
@@ -40,7 +47,7 @@ estado de un servicio, de un enlace WAN, de un túnel, etc.
 | **Estilo** | *Fondo completo* pinta todo el widget. *Círculo* dibuja una luz con el texto al lado. | Fondo completo |
 | **Tamaño del círculo (%)** | Diámetro de la luz, en % del lado más corto del widget. Solo con estilo *Círculo*. | 70 |
 | **Tamaño del texto (%)** | Alto del texto de estado, en % del alto del widget. | 35 |
-| **Mostrar** | Qué texto aparece: *Estado* (UP/DOWN), *Valor* (el dato real, con su mapeo de valores) y *Hora del dato*. | Estado |
+| **Mostrar** | Qué texto aparece: *Estado* (UP/DOWN), *Valor* (el dato real, con su mapeo de valores) y *Hora del dato*. | Estado. Se pueden desmarcar las tres para que solo se vea el color. |
 | **Textos UP / DOWN / sin datos** | Lo que se escribe en cada estado. Por ejemplo `ARRIBA`, `CAÍDO`, `ACTIVO`. | `UP`, `DOWN`, `SIN DATOS` |
 | **Colores UP / DOWN / sin datos** | Color de cada estado. | verde `1E9E4A`, rojo `D32F2F`, gris `7F8C8D` |
 | **Color del texto** | Color del texto en el estilo *Fondo completo*. | blanco |
@@ -88,3 +95,9 @@ status_light/
 ## Licencia
 
 MIT, ver [LICENSE](../LICENSE).
+
+## Cambios
+
+- **1.1.0**: el widget y su formulario siguen el idioma del usuario (español o inglés).
+- **1.0.1**: se pueden desmarcar las tres casillas de *Mostrar* para ver solo el color.
+- **1.0.0**: primera versión.
