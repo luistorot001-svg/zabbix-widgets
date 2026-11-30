@@ -47,7 +47,8 @@ class WidgetForm extends CWidgetForm {
 		}
 
 		if (trim((string) $this->getFieldValue('up_values')) === '') {
-			$errors[] = 'Valores UP: escribe al menos un valor (por ejemplo 1).';
+			$errors[] = Widget::t('Valores UP: escribe al menos un valor (por ejemplo 1).',
+				'UP values: enter at least one value (for example 1).');
 		}
 
 		return $errors;
@@ -56,7 +57,7 @@ class WidgetForm extends CWidgetForm {
 	public function addFields(): self {
 		return $this
 			->addField(
-				(new CWidgetFieldMultiSelectItem('itemid', 'Ítem'))
+				(new CWidgetFieldMultiSelectItem('itemid', Widget::t('Ítem', 'Item')))
 					->setFlags(CWidgetField::FLAG_NOT_EMPTY | CWidgetField::FLAG_LABEL_ASTERISK)
 					->setMultiple(false)
 			)
@@ -64,30 +65,30 @@ class WidgetForm extends CWidgetForm {
 				new CWidgetFieldMultiSelectOverrideHost()
 			)
 			->addField(
-				(new CWidgetFieldTextBox('up_values', 'Valores UP'))
+				(new CWidgetFieldTextBox('up_values', Widget::t('Valores UP', 'UP values')))
 					->setDefault('1')
 					->setFlags(CWidgetField::FLAG_LABEL_ASTERISK)
 			)
 			->addField(
-				new CWidgetFieldTextBox('down_values', 'Valores DOWN')
+				new CWidgetFieldTextBox('down_values', Widget::t('Valores DOWN', 'DOWN values'))
 			)
 			->addField(
-				(new CWidgetFieldRadioButtonList('style', 'Estilo', [
-					Widget::STYLE_FILL => 'Fondo completo',
-					Widget::STYLE_CIRCLE => 'Círculo'
+				(new CWidgetFieldRadioButtonList('style', Widget::t('Estilo', 'Style'), [
+					Widget::STYLE_FILL => Widget::t('Fondo completo', 'Full background'),
+					Widget::STYLE_CIRCLE => Widget::t('Círculo', 'Circle')
 				]))->setDefault(Widget::STYLE_FILL)
 			)
 			->addField(
-				(new CWidgetFieldIntegerBox('light_size', 'Tamaño del círculo (%)', 10, 100))->setDefault(70)
+				(new CWidgetFieldIntegerBox('light_size', Widget::t('Tamaño del círculo (%)', 'Circle size (%)'), 10, 100))->setDefault(70)
 			)
 			->addField(
-				(new CWidgetFieldIntegerBox('text_size', 'Tamaño del texto (%)', 5, 100))->setDefault(35)
+				(new CWidgetFieldIntegerBox('text_size', Widget::t('Tamaño del texto (%)', 'Text size (%)'), 5, 100))->setDefault(35)
 			)
 			->addField(
-				(new CWidgetFieldCheckBoxList('show', 'Mostrar', [
-					Widget::SHOW_STATE => 'Estado',
-					Widget::SHOW_VALUE => 'Valor',
-					Widget::SHOW_TIME => 'Hora del dato'
+				(new CWidgetFieldCheckBoxList('show', Widget::t('Mostrar', 'Show'), [
+					Widget::SHOW_STATE => Widget::t('Estado', 'State'),
+					Widget::SHOW_VALUE => Widget::t('Valor', 'Value'),
+					Widget::SHOW_TIME => Widget::t('Hora del dato', 'Data time')
 				]))->setDefault([Widget::SHOW_STATE])
 			)
 			->addField(
@@ -95,31 +96,32 @@ class WidgetForm extends CWidgetForm {
 				new CWidgetFieldCheckBox('show_none')
 			)
 			->addField(
-				(new CWidgetFieldTextBox('up_text', 'Texto UP'))->setDefault('UP')
+				(new CWidgetFieldTextBox('up_text', Widget::t('Texto UP', 'UP text')))->setDefault('UP')
 			)
 			->addField(
-				(new CWidgetFieldTextBox('down_text', 'Texto DOWN'))->setDefault('DOWN')
+				(new CWidgetFieldTextBox('down_text', Widget::t('Texto DOWN', 'DOWN text')))->setDefault('DOWN')
 			)
 			->addField(
-				(new CWidgetFieldTextBox('unknown_text', 'Texto sin datos'))->setDefault('SIN DATOS')
+				(new CWidgetFieldTextBox('unknown_text', Widget::t('Texto sin datos', 'No data text')))
+					->setDefault(Widget::t('SIN DATOS', 'NO DATA'))
 			)
 			->addField(
-				(new CWidgetFieldColor('up_color', 'Color UP'))->setDefault('1E9E4A')
+				(new CWidgetFieldColor('up_color', Widget::t('Color UP', 'UP color')))->setDefault('1E9E4A')
 			)
 			->addField(
-				(new CWidgetFieldColor('down_color', 'Color DOWN'))->setDefault('D32F2F')
+				(new CWidgetFieldColor('down_color', Widget::t('Color DOWN', 'DOWN color')))->setDefault('D32F2F')
 			)
 			->addField(
-				(new CWidgetFieldColor('unknown_color', 'Color sin datos'))->setDefault('7F8C8D')
+				(new CWidgetFieldColor('unknown_color', Widget::t('Color sin datos', 'No data color')))->setDefault('7F8C8D')
 			)
 			->addField(
-				(new CWidgetFieldColor('text_color', 'Color del texto'))->setDefault('FFFFFF')
+				(new CWidgetFieldColor('text_color', Widget::t('Color del texto', 'Text color')))->setDefault('FFFFFF')
 			)
 			->addField(
-				(new CWidgetFieldIntegerBox('nodata_minutes', 'Sin datos después de (min)', 0, 10080))->setDefault(0)
+				(new CWidgetFieldIntegerBox('nodata_minutes', Widget::t('Sin datos después de (min)', 'No data after (min)'), 0, 10080))->setDefault(0)
 			)
 			->addField(
-				new CWidgetFieldCheckBox('blink_down', 'Parpadear en DOWN')
+				new CWidgetFieldCheckBox('blink_down', Widget::t('Parpadear en DOWN', 'Blink when DOWN'))
 			);
 	}
 }

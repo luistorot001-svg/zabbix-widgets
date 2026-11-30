@@ -7,6 +7,13 @@ estado de un servicio, de un enlace WAN, de un túnel, etc.
 
 ![Vista previa](docs/preview.png)
 
+## Idioma
+
+El widget sigue el idioma de cada usuario de Zabbix (**User settings › Profile › Language**):
+en español si lo tiene en español y en inglés con cualquier otro idioma. Cambia el nombre del widget,
+el formulario de configuración y los textos por defecto (`SIN DATOS` / `NO DATA`). Si escribes tus
+propios textos UP/DOWN/sin datos, se muestran tal cual en cualquier idioma.
+
 ## Requisitos
 
 - Zabbix 7.0 (frontend con `manifest_version` 2.0). No funciona en 6.0.
@@ -88,3 +95,9 @@ status_light/
 ## Licencia
 
 MIT, ver [LICENSE](../LICENSE).
+
+## Cambios
+
+- **1.1.0**: el widget y su formulario siguen el idioma del usuario (español o inglés).
+- **1.0.1**: se pueden desmarcar las tres casillas de *Mostrar* para ver solo el color.
+- **1.0.0**: primera versión.

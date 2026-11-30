@@ -6,6 +6,8 @@
  * @var array $data
  */
 
+use Modules\StatusLight\Widget;
+
 (new CWidgetFormView($data))
 	->addField(
 		(new CWidgetFieldMultiSelectItemView($data['fields']['itemid']))
@@ -26,7 +28,7 @@
 	)
 	->addField(
 		(new CWidgetFieldTextBoxView($data['fields']['down_values']))
-			->setPlaceholder('vacío = todo lo que no sea UP')
+			->setPlaceholder(Widget::t('vacío = todo lo que no sea UP', 'empty = anything that is not UP'))
 	)
 	->addField(
 		new CWidgetFieldRadioButtonListView($data['fields']['style'])
@@ -41,7 +43,7 @@
 		(new CWidgetFieldCheckBoxListView($data['fields']['show']))->setColumns(3)
 	)
 	->addFieldset(
-		(new CWidgetFormFieldsetCollapsibleView('Textos y colores'))
+		(new CWidgetFormFieldsetCollapsibleView(Widget::t('Textos y colores', 'Texts and colors')))
 			->addField(
 				new CWidgetFieldTextBoxView($data['fields']['up_text'])
 			)
