@@ -20,6 +20,25 @@ use Zabbix\Widgets\Fields\{
 
 class WidgetForm extends CWidgetForm {
 
+	/**
+	 * Zabbix no guarda en la base una lista de casillas vacía, y al volver a abrir el widget aplica el valor
+	 * por defecto ("Estado"). Para que se pueda dejar solo el semáforo, se guarda aparte el campo oculto
+	 * "show_none" = 1 cuando el usuario desmarca todas las casillas de "Mostrar".
+	 */
+	protected function normalizeValues(array $values): array {
+		if (array_key_exists('show', $values)) {
+			// Viene del formulario: la casilla vacía llega como '' (o arreglo vacío).
+			$empty = $values['show'] === '' || $values['show'] === [];
+			$values['show_none'] = $empty ? 1 : 0;
+		}
+		elseif (array_key_exists('show_none', $values) && (int) $values['show_none'] === 1) {
+			// Viene de la base: no hay casillas guardadas porque el usuario las desmarcó todas.
+			$values['show'] = [];
+		}
+
+		return $values;
+	}
+
 	public function validate(bool $strict = false): array {
 		$errors = parent::validate($strict);
 
@@ -70,6 +89,10 @@ class WidgetForm extends CWidgetForm {
 					Widget::SHOW_VALUE => 'Valor',
 					Widget::SHOW_TIME => 'Hora del dato'
 				]))->setDefault([Widget::SHOW_STATE])
+			)
+			->addField(
+				// Campo interno, no se muestra en el formulario (ver normalizeValues()).
+				new CWidgetFieldCheckBox('show_none')
 			)
 			->addField(
 				(new CWidgetFieldTextBox('up_text', 'Texto UP'))->setDefault('UP')

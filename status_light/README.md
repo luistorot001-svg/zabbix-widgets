@@ -40,7 +40,7 @@ estado de un servicio, de un enlace WAN, de un túnel, etc.
 | **Estilo** | *Fondo completo* pinta todo el widget. *Círculo* dibuja una luz con el texto al lado. | Fondo completo |
 | **Tamaño del círculo (%)** | Diámetro de la luz, en % del lado más corto del widget. Solo con estilo *Círculo*. | 70 |
 | **Tamaño del texto (%)** | Alto del texto de estado, en % del alto del widget. | 35 |
-| **Mostrar** | Qué texto aparece: *Estado* (UP/DOWN), *Valor* (el dato real, con su mapeo de valores) y *Hora del dato*. | Estado |
+| **Mostrar** | Qué texto aparece: *Estado* (UP/DOWN), *Valor* (el dato real, con su mapeo de valores) y *Hora del dato*. | Estado. Se pueden desmarcar las tres para que solo se vea el color. |
 | **Textos UP / DOWN / sin datos** | Lo que se escribe en cada estado. Por ejemplo `ARRIBA`, `CAÍDO`, `ACTIVO`. | `UP`, `DOWN`, `SIN DATOS` |
 | **Colores UP / DOWN / sin datos** | Color de cada estado. | verde `1E9E4A`, rojo `D32F2F`, gris `7F8C8D` |
 | **Color del texto** | Color del texto en el estilo *Fondo completo*. | blanco |

@@ -4,7 +4,7 @@
 	"type": "widget",
 	"name": "Semáforo UP/DOWN",
 	"namespace": "StatusLight",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"author": "luistorot001-svg",
 	"url": "https://github.com/luistorot001-svg/zabbix-widgets",
 	"description": "Indicador tipo semáforo para un ítem: verde si está arriba, rojo si está abajo. Colores, textos y tamaño configurables.",
