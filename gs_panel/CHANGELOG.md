@@ -1,5 +1,16 @@
 # Cambios
 
+## 2.3.0
+- Nuevo selector **Problemas desde** junto al grupo: elige la severidad mínima de los problemas que
+  se muestran (Todas, Información, Aviso, Media, Alta, Desastre). Los problemas por debajo no
+  cuentan en la tarjeta "Con problemas", en los colores de la cuadrícula, en la columna Problemas
+  ni en el detalle.
+- El grupo y la severidad elegidos se guardan en el perfil de Zabbix del usuario (nueva acción
+  `gs.panel.pref`, con token CSRF), así que se conservan al volver a la página, en cualquier
+  navegador o equipo.
+- Corrige que el grupo elegido volvía a "Todos" al abrir la página: el primer pintado, antes de
+  tener datos, borraba el grupo guardado.
+
 ## 2.2.0
 - El panel sigue el idioma de cada usuario de Zabbix: en español si lo tiene en español y en
   inglés con cualquier otro idioma. Aplica al menú (Teléfonos / Phones), al título de la página,

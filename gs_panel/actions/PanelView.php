@@ -8,6 +8,8 @@ namespace Modules\GsPanel\Actions;
 use CController;
 use CControllerResponseData;
 use CControllerResponseFatal;
+use CCsrfTokenHelper;
+use CProfile;
 use Modules\GsPanel\Module;
 
 class PanelView extends CController {
@@ -32,7 +34,13 @@ class PanelView extends CController {
 
 	protected function doAction() {
 		$response = new CControllerResponseData([
-			'module_dir' => dirname(__DIR__)
+			'module_dir' => dirname(__DIR__),
+			// 2.3.0: lo último que eligió el usuario, guardado en su perfil de Zabbix
+			'pref' => [
+				'grupo' => CProfile::get(PanelPref::IDX_GRUPO, null),
+				'sev' => (int) CProfile::get(PanelPref::IDX_SEV, 0),
+				'token' => CCsrfTokenHelper::get('gs.panel.pref')
+			]
 		]);
 		$response->setTitle(Module::titulo());
 		$this->setResponse($response);

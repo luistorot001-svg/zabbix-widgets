@@ -37,7 +37,9 @@
     "Todos ({n})": "All ({n})", "Datos de Zabbix. Última lectura: {f}": "Zabbix data. Last reading: {f}",
     "No se pudo leer Zabbix: {e}. Recarga la página para volver a entrar.": "Could not read Zabbix: {e}. Reload the page to sign in again.",
     "No se pudo leer Zabbix: {e}. Se reintenta en un minuto; lo que ves es la última lectura.": "Could not read Zabbix: {e}. Retrying in a minute; you are seeing the last reading.",
-    "Extensión {e}, ": "Extension {e}, "
+    "Extensión {e}, ": "Extension {e}, ",
+    // 2.3.0
+    "Problemas desde": "Problems from", "Todas": "All"
   };
   function t(s) { return !ES && s !== null && s !== undefined && Object.prototype.hasOwnProperty.call(EN, s) ? EN[s] : s; }
   function tf(s, d) { return t(s).replace(/\{(\w+)\}/g, function (m, k) { return d[k]; }); }
@@ -98,8 +100,21 @@
   ];
   var VAR = VARS[0];
   try { var gv = localStorage.getItem("gs_panel_columna"); VARS.forEach(function (o) { if (o.id === gv) VAR = o; }); } catch (e) {}
+  // 2.3.0: grupo y severidad mínima se guardan en el perfil de Zabbix del usuario (gs.panel.pref),
+  // así se conservan al volver a la página aunque el navegador borre sus datos o se use otro equipo.
+  var PREF = {};
+  try { PREF = JSON.parse(document.getElementById("gsp").getAttribute("data-pref") || "{}") || {}; } catch (e) {}
   var GRUPO = "";
-  try { GRUPO = localStorage.getItem("gs_panel_grupo") || ""; } catch (e) {}
+  if (typeof PREF.grupo === "string") GRUPO = PREF.grupo;
+  else { try { GRUPO = localStorage.getItem("gs_panel_grupo") || ""; } catch (e) {} }
+  var SEV_MIN = Number(PREF.sev) >= 0 && Number(PREF.sev) <= 5 ? Number(PREF.sev) : 0;
+  function guardarPref(campo, valor) {
+    if (!PREF.token) return;
+    var cuerpo = new URLSearchParams();
+    cuerpo.append(campo, String(valor));
+    cuerpo.append("_csrf_token", PREF.token);
+    fetch("zabbix.php?action=gs.panel.pref", { method: "POST", credentials: "same-origin", body: cuerpo }).catch(function () {});
+  }
   var VISTA = "lista";
   try { if (localStorage.getItem("gs_panel_vista") === "cuadricula") VISTA = "cuadricula"; } catch (e) {}
   // Filtros: ext y texto son cajas de búsqueda; rapido lo ponen las tarjetas de resumen (2.1.0)
@@ -158,6 +173,7 @@
       p.it[it.key_] = { v: it.lastvalue, c: Number(it.lastclock) };
     });
     datos.trig.forEach(function (tr) {
+      if (Number(tr.priority) < SEV_MIN) return;   // 2.3.0: severidad mínima elegida
       (tr.hosts || []).forEach(function (h) { var p = porHost[h.hostid]; if (p) p.problemas.push({ nombre: tr.description, sev: Number(tr.priority), desde: Number(tr.lastchange) }); });
     });
     return Object.keys(porHost).map(function (k) { return estado(porHost[k], datos.ahora); });
@@ -358,7 +374,7 @@
 
   function limpiarCajas() { $("f-ext").value = ""; $("f-buscar").value = ""; $("f-vartxt").value = ""; }
 
-  var ultimos = [];
+  var ultimos = [], ultimosDatos = null;
   function pintarTodo(docs) {
     ultimos = docs;
     docs.forEach(function (x) { x.var = VAR.f(x); x.v.var = x.var[2]; });
@@ -388,6 +404,9 @@
     var cuenta = {};
     docs.forEach(function (x) { x.p.grupos.forEach(function (g) { cuenta[g] = (cuenta[g] || 0) + 1; }); });
     var nombres = Object.keys(cuenta).sort(function (a, b) { return a.localeCompare(b, "es", { numeric: true }); });
+    // Sin datos todavía (primer pintado al abrir la página) no se descarta el grupo guardado.
+    // Antes de 2.3.0 esto lo borraba y el panel siempre volvía a "Todos".
+    if (!docs.length) return;
     if (GRUPO && !cuenta[GRUPO]) GRUPO = "";
     $("caja-grupo").hidden = nombres.length < 2;
     var s = $("f-grupo"), ops = [["", tf("Todos ({n})", { n: docs.length })]].concat(nombres.map(function (g) { return [g, g + " (" + cuenta[g] + ")"]; }));
@@ -454,7 +473,18 @@
   $("f-grupo").addEventListener("change", function (e) {
     GRUPO = e.target.value;
     try { localStorage.setItem("gs_panel_grupo", GRUPO); } catch (er) {}
+    guardarPref("grupo", GRUPO);
     pintarTodo(ultimos);
+  });
+  // Severidad mínima (2.3.0): los problemas por debajo no cuentan en tarjetas, colores, columna ni detalle
+  SEV.forEach(function (n, i) { var op = document.createElement("option"); op.value = String(i); op.textContent = i === 0 ? t("Todas") : t(n); $("f-sev").appendChild(op); });
+  $("f-sev").value = String(SEV_MIN);
+  $("f-sev").classList.toggle("activo", SEV_MIN > 0);
+  $("f-sev").addEventListener("change", function (e) {
+    SEV_MIN = Number(e.target.value);
+    $("f-sev").classList.toggle("activo", SEV_MIN > 0);
+    guardarPref("sev", SEV_MIN);
+    if (ultimosDatos) pintarTodo(armar(ultimosDatos));
   });
   $("f-refresco").value = String(REFRESCO_S);
   $("f-refresco").addEventListener("change", function (e) {
@@ -470,6 +500,7 @@
     clearTimeout(timer);
     leerZabbix().then(function (datos) {
       ultima = datos.ahora;
+      ultimosDatos = datos;
       aviso(null);
       pintarTodo(armar(datos));
       puente("En vivo", "ok", tf("Datos de Zabbix. Última lectura: {f}", { f: fecha(ultima) }));
