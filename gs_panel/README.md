@@ -13,13 +13,18 @@ de los teléfonos IP Grandstream:
   pantalla de monitoreo. Verde = disponible y registrado; ámbar = responde pero tiene un problema
   (Aviso o más grave) o una cuenta sin registro; rojo = no responde a ping; gris = sin dato o en
   mantenimiento.
-- Filtro por grupo de hosts y actualización automática (de 30 s a 10 min).
+- Filtro por grupo de hosts, **severidad mínima de los problemas** (por ejemplo, solo Media o más
+  grave) y actualización automática (de 30 s a 10 min). El grupo y la severidad se guardan en el
+  perfil de Zabbix de cada usuario, así que se conservan al volver a la página, en cualquier
+  navegador o equipo.
 - Se adapta al tema de cada usuario (Blue, Dark y los dos de alto contraste).
 - Sigue el idioma de cada usuario: español si lo tiene en español, inglés en cualquier otro. Los
   nombres de hosts, cuentas y problemas se ven tal como están en Zabbix.
 
-- **Solo lectura.** Usa la API interna de Zabbix con los permisos del usuario que lo mira:
-  cada usuario ve solo los hosts de sus grupos.
+- **Solo lectura** sobre hosts, ítems y triggers. Usa la API interna de Zabbix con los permisos del
+  usuario que lo mira: cada usuario ve solo los hosts de sus grupos. Lo único que escribe es la
+  preferencia del propio usuario (grupo y severidad) en su perfil de Zabbix (tabla `profiles`,
+  claves `web.gs_panel.grupo` y `web.gs_panel.sev`), la misma que usa Zabbix para recordar filtros.
 - No cambia la configuración de Zabbix ni del servidor web.
 
 ## Requisitos
