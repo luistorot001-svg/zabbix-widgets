@@ -8,8 +8,8 @@ zabbix_export:
       template: 'Grandstream IP Phone by HTTP'
       name: 'Grandstream IP Phone by HTTP'
       description: |
-        Grandstream (GXP16xx/17xx/21xx, GRP26xx, GXV34xx) consultado directo al teléfono, sin depender del conmutador. v1.8.5.
-        v1.8.5: "la API no entrega datos" solo tras 2 consultas fallidas seguidas; nuevo aviso Not classified "reintento de API" para que una acción repita la consulta cada hora (script gs_reintento_api.sh); timeout 60 s y un reintento interno ante errores de conexión.
+        Grandstream (GXP16xx/17xx/21xx, GRP26xx, GXV34xx) consultado directo al teléfono, sin depender del conmutador. v1.8.6.
+        v1.8.6: "la API no entrega datos" solo tras 2 consultas fallidas seguidas (todo dentro del template, sin acciones); timeout 60 s y un reintento interno ante errores de conexión.
         v1.8.4: ping caído tras 5 minutos sin respuesta (antes 3 lecturas); "sin datos de la API" baja de Average a Warning.
         v1.8.3: sin avisos de reinicio por uptime (el agente SNMP se reinicia solo y daba falsos reinicios). Un teléfono apagado o reiniciándose lo detecta el ping.
         v1.8.2: Modelo (web) y MAC (web) desde /api/sysinfo/basic para los GXV, que dejan sysName vacío.
@@ -119,24 +119,11 @@ zabbix_export:
               expression: 'count(/Grandstream IP Phone by HTTP/gs.cti.response,#2,"ne","success")=2'
               name: 'Grandstream {HOST.NAME}: la API del teléfono no entrega datos ({ITEM.LASTVALUE})'
               priority: WARNING
-              description: 'Las 2 últimas consultas fallaron (la segunda suele ser el reintento de la hora siguiente). Revisar las macros de contraseña GS.PASSCODE (por familia) y el usuario GS.WEBAPI.USER, Remote Control > Action URI Support, Popup desactivado y Allowed IP List. Detalle en el item "API: errores" y "API: familia detectada".'
+              description: 'Las 2 últimas consultas web fallaron (unas {$GS.INTERVAL} de confirmación). Revisar las macros de contraseña GS.PASSCODE (por familia) y el usuario GS.WEBAPI.USER, Remote Control > Action URI Support, Popup desactivado y Allowed IP List. Detalle en el item "API: errores" y "API: familia detectada".'
               dependencies:
                 - name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
                   expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],5m)=0'
               tags:
-                - tag: scope
-                  value: notice
-            - uuid: 79f6a54f3a4e43588a2544005d0debf5
-              expression: 'last(/Grandstream IP Phone by HTTP/gs.cti.response)<>"success"'
-              name: 'Grandstream {HOST.NAME}: reintento de API pendiente ({ITEM.LASTVALUE})'
-              priority: NOT_CLASSIFIED
-              description: 'Falló la última consulta web. Lo usa la acción "Grandstream: reintentar consulta API" (script gs_reintento_api.sh) para pedir "Execute now" cada hora hasta que vuelva a responder. Si no existe la acción, solo informa.'
-              dependencies:
-                - name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
-                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],5m)=0'
-              tags:
-                - tag: gs_api
-                  value: reintento
                 - tag: scope
                   value: notice
             - uuid: ab912552c2994fd8bc0ea39d8e8f35c4

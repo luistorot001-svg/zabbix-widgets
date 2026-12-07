@@ -37,20 +37,10 @@ Probado por su autor en GXP2130, GXP2135, GRP2613 y GXV3450. En GXP, el QoS RTP 
 
 Cada macro trae su descripción dentro del template.
 
-## Reintento de la consulta web (opcional)
+## Avisos de la consulta web
 
-Si una consulta web falla, el template abre el aviso *Not classified* **"reintento de API pendiente"**
-(etiqueta `gs_api=reintento`). El aviso *Warning* **"la API del teléfono no entrega datos"** solo sale
-cuando fallan **2 consultas seguidas**.
-
-Para no esperar 6 h a la siguiente consulta, `gs_reintento_api.sh` crea por la API una acción que,
-mientras ese aviso siga abierto, pide **Execute now** de la consulta cada hora:
-
-1. En Zabbix: **Users › API tokens › Create API token** con un usuario que pueda editar los hosts de teléfonos.
-2. En el servidor: `bash gs_reintento_api.sh` y responde la URL de la API y el token.
-
-Crea la macro global secreta `{$GS.RETRY.TOKEN}`, el script Webhook "Grandstream: Execute now de la consulta API"
-y la acción "Grandstream: reintentar consulta API". Se puede correr de nuevo para cambiar el token o la URL.
+El aviso **"la API del teléfono no entrega datos"** (Warning) solo sale cuando fallan **2 consultas seguidas**,
+así que un fallo suelto (timeout, sesión ocupada) no genera alerta.
 
 ## Importante
 
