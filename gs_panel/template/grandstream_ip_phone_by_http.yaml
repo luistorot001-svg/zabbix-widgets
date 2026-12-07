@@ -8,8 +8,15 @@ zabbix_export:
       template: 'Grandstream IP Phone by HTTP'
       name: 'Grandstream IP Phone by HTTP'
       description: |
-        Grandstream (GXP16xx/17xx/21xx, GRP26xx, GXV34xx) consultado directo al teléfono, sin depender del conmutador. v1.7.2.
-        - SNMP v2c (validado en GXP2135, GXP2130 y GRP2613): uptime/reinicios, registro por cuenta, DND, firmware, número de parte, modelo y MAC.
+        Grandstream (GXP16xx/17xx/21xx, GRP26xx, GXV34xx) consultado directo al teléfono, sin depender del conmutador. v1.8.5.
+        v1.8.5: "la API no entrega datos" solo tras 2 consultas fallidas seguidas; nuevo aviso Not classified "reintento de API" para que una acción repita la consulta cada hora (script gs_reintento_api.sh); timeout 60 s y un reintento interno ante errores de conexión.
+        v1.8.4: ping caído tras 5 minutos sin respuesta (antes 3 lecturas); "sin datos de la API" baja de Average a Warning.
+        v1.8.3: sin avisos de reinicio por uptime (el agente SNMP se reinicia solo y daba falsos reinicios). Un teléfono apagado o reiniciándose lo detecta el ping.
+        v1.8.2: Modelo (web) y MAC (web) desde /api/sysinfo/basic para los GXV, que dejan sysName vacío.
+        v1.8.1: login web del GXV3480 (nonce como texto, contraseña sha256(usuario:nonce:contraseña), tomado de la web del propio teléfono).
+        v1.8.0: soporta GXV34xx por SNMP. Se lee la rama Grandstream con walk y cada dato toma el OID de su familia (GXP/GRP 42397.1.3.x, GXV 42397.1.4.x). OIDs del GXV pendientes de validar.
+        v1.7.3: el aviso de reinicio exige que el ping haya fallado; si sysUpTime vuelve a cero con ping estable, solo se reinició el agente SNMP del teléfono (aviso informativo).
+        - SNMP v2c (validado en GXP2135, GXP2130 y GRP2613): registro por cuenta, DND, firmware, número de parte, modelo y MAC.
           Requiere interfaz SNMP (v2c) en el host; la comunidad es {$SNMP_COMMUNITY} del template (public), cámbiala en el template o por host.
         - Consulta web cada {$GS.INTERVAL}: detecta sola si es GXP o GRP (por la página inicial, sin login) y usa el puerto,
           protocolo, contraseña y API de esa familia ({$GS.PORT:"GXP"}/{$GS.PORT:"GRP"}, {$GS.PASSCODE:"GXP"}/{$GS.PASSCODE:"GRP"}).
@@ -102,9 +109,6 @@ zabbix_export:
                   if (s.response === 'success' && s.body !== 'unauthorized') return 'success';
                   if (s.body === 'unauthorized' || s.response === 'success') return 'unauthorized';
                   return 'error: ' + String(s.body || 'sin respuesta').substring(0, 100);
-            - type: DISCARD_UNCHANGED_HEARTBEAT
-              parameters:
-                - 1h
           master_item:
             key: gs.poll
           tags:
@@ -112,24 +116,37 @@ zabbix_export:
               value: cti
           triggers:
             - uuid: 0a5cb6ead00d4d439e701a5a9fa098b7
-              expression: 'last(/Grandstream IP Phone by HTTP/gs.cti.response)<>"success"'
+              expression: 'count(/Grandstream IP Phone by HTTP/gs.cti.response,#2,"ne","success")=2'
               name: 'Grandstream {HOST.NAME}: la API del teléfono no entrega datos ({ITEM.LASTVALUE})'
               priority: WARNING
-              description: 'Revisar las macros de contraseña GS.PASSCODE (por familia) y el usuario GS.WEBAPI.USER, Remote Control > Action URI Support, Popup desactivado y Allowed IP List. Detalle en el item "API: errores" y "API: familia detectada".'
+              description: 'Las 2 últimas consultas fallaron (la segunda suele ser el reintento de la hora siguiente). Revisar las macros de contraseña GS.PASSCODE (por familia) y el usuario GS.WEBAPI.USER, Remote Control > Action URI Support, Popup desactivado y Allowed IP List. Detalle en el item "API: errores" y "API: familia detectada".'
               dependencies:
                 - name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
-                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],#3)=0'
+                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],5m)=0'
               tags:
+                - tag: scope
+                  value: notice
+            - uuid: 79f6a54f3a4e43588a2544005d0debf5
+              expression: 'last(/Grandstream IP Phone by HTTP/gs.cti.response)<>"success"'
+              name: 'Grandstream {HOST.NAME}: reintento de API pendiente ({ITEM.LASTVALUE})'
+              priority: NOT_CLASSIFIED
+              description: 'Falló la última consulta web. Lo usa la acción "Grandstream: reintentar consulta API" (script gs_reintento_api.sh) para pedir "Execute now" cada hora hasta que vuelva a responder. Si no existe la acción, solo informa.'
+              dependencies:
+                - name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
+                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],5m)=0'
+              tags:
+                - tag: gs_api
+                  value: reintento
                 - tag: scope
                   value: notice
             - uuid: ab912552c2994fd8bc0ea39d8e8f35c4
               expression: 'nodata(/Grandstream IP Phone by HTTP/gs.cti.response,{$GS.NODATA})=1'
               name: 'Grandstream {HOST.NAME}: sin datos de la API ({$GS.NODATA})'
-              priority: AVERAGE
+              priority: WARNING
               description: 'El item Script no devuelve datos: timeout, servicio web caído o esquema/puerto incorrecto.'
               dependencies:
                 - name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
-                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],#3)=0'
+                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],5m)=0'
               tags:
                 - tag: scope
                   value: availability
@@ -158,19 +175,37 @@ zabbix_export:
               value: cti
         - uuid: 2f31b6e074164c8baa1aecefeda4447e
           name: Firmware
-          type: SNMP_AGENT
-          snmp_oid: 1.3.6.1.4.1.42397.1.3.3.4.0.0
+          type: DEPENDENT
           key: gs.inv.firmware
-          delay: 1h
+          delay: '0'
           history: 90d
           value_type: CHAR
           trends: '0'
-          description: 'Versión de Programa (42397.1.3.3.4). Validado contra la API web (clave 68).'
+          description: 'Versión de firmware (programa). GXP/GRP: 42397.1.3.3.4.0.0 (validado contra la API web, clave 68). GXV34xx: 42397.1.4.3.3.0 (PENDIENTE de validar contra la web del GXV3450).'
           inventory_link: SOFTWARE
           preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  // Rama Grandstream segun el agente: 42397.1.3.x = GXP/GRP (net-snmp), 42397.1.4.x = GXV34xx (AGENT++).
+                  var L = value.split('\n'), v = {}, i, m, fam = '';
+                  for (i = 0; i < L.length; i++) {
+                    m = L[i].match(/^\.?(1\.3\.6\.1\.4\.1\.42397\.1\.[0-9.]+) = (?:[A-Za-z0-9-]+: ?)?(.*)$/);
+                    if (!m) continue;
+                    v[m[1]] = m[2].replace(/^"([\s\S]*)"$/, '$1');
+                    if (!fam && m[1].indexOf('1.3.6.1.4.1.42397.1.3.') === 0) fam = 'GXP/GRP';
+                    if (!fam && m[1].indexOf('1.3.6.1.4.1.42397.1.4.') === 0) fam = 'GXV';
+                  }
+                  if (!fam) throw 'El teléfono no publica la rama Grandstream 42397.1.3 ni 42397.1.4';
+                  var OID = { 'GXP/GRP': '3.3.4.0.0', 'GXV': '4.3.3.0' };
+                  var o = '1.3.6.1.4.1.42397.1.' + OID[fam];
+                  if (!(o in v)) throw 'No existe ' + o + ' (rama ' + fam + ')';
+                  return v[o];
             - type: DISCARD_UNCHANGED_HEARTBEAT
               parameters:
                 - 1d
+          master_item:
+            key: gs.snmp.walk
           tags:
             - tag: component
               value: inventario
@@ -185,29 +220,103 @@ zabbix_export:
               manual_close: 'YES'
               dependencies:
                 - name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
-                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],#3)=0'
+                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],5m)=0'
               tags:
                 - tag: scope
                   value: cambio
         - uuid: e52fb9bb859c4a06be6982c3a455a125
           name: 'Firmware: versión de boot'
-          type: SNMP_AGENT
-          snmp_oid: 1.3.6.1.4.1.42397.1.3.3.1.0.0
+          type: DEPENDENT
           key: gs.inv.firmware.boot
-          delay: 1h
+          delay: '0'
           history: 90d
           value_type: CHAR
           trends: '0'
-          description: 'Versión de Boot (42397.1.3.3.1). Core y Base están en 42397.1.3.3.2 y .3.3.3.'
+          description: 'Versión de Boot. GXP/GRP: 42397.1.3.3.1.0.0 (Core y Base en .3.3.2 y .3.3.3). GXV34xx: 42397.1.4.3.1.0 (PENDIENTE de validar).'
           preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  // Rama Grandstream segun el agente: 42397.1.3.x = GXP/GRP (net-snmp), 42397.1.4.x = GXV34xx (AGENT++).
+                  var L = value.split('\n'), v = {}, i, m, fam = '';
+                  for (i = 0; i < L.length; i++) {
+                    m = L[i].match(/^\.?(1\.3\.6\.1\.4\.1\.42397\.1\.[0-9.]+) = (?:[A-Za-z0-9-]+: ?)?(.*)$/);
+                    if (!m) continue;
+                    v[m[1]] = m[2].replace(/^"([\s\S]*)"$/, '$1');
+                    if (!fam && m[1].indexOf('1.3.6.1.4.1.42397.1.3.') === 0) fam = 'GXP/GRP';
+                    if (!fam && m[1].indexOf('1.3.6.1.4.1.42397.1.4.') === 0) fam = 'GXV';
+                  }
+                  if (!fam) throw 'El teléfono no publica la rama Grandstream 42397.1.3 ni 42397.1.4';
+                  var OID = { 'GXP/GRP': '3.3.1.0.0', 'GXV': '4.3.1.0' };
+                  var o = '1.3.6.1.4.1.42397.1.' + OID[fam];
+                  if (!(o in v)) throw 'No existe ' + o + ' (rama ' + fam + ')';
+                  return v[o];
             - type: DISCARD_UNCHANGED_HEARTBEAT
               parameters:
                 - 1d
+          master_item:
+            key: gs.snmp.walk
           tags:
             - tag: component
               value: inventario
             - tag: source
               value: snmp
+        - uuid: ee4aff4ee83f4fc79470685cb968ca2a
+          name: 'Modelo (web)'
+          type: DEPENDENT
+          key: gs.web.model
+          delay: '0'
+          history: 90d
+          value_type: CHAR
+          trends: '0'
+          description: 'Modelo según /api/sysinfo/basic (solo GXV34xx). Respaldo de Modelo cuando sysName viene vacío.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.model
+              error_handler: DISCARD_VALUE
+            - type: JAVASCRIPT
+              parameters:
+                - 'if (!value) throw ''sin dato''; return value;'
+              error_handler: DISCARD_VALUE
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: gs.poll
+          tags:
+            - tag: component
+              value: inventario
+            - tag: source
+              value: web
+        - uuid: a68d840d98694325bfd3a6ed946f881c
+          name: 'MAC (web)'
+          type: DEPENDENT
+          key: gs.web.mac
+          delay: '0'
+          history: 90d
+          value_type: CHAR
+          trends: '0'
+          description: 'MAC según /api/sysinfo/basic (GXV3450 sí la trae; GXV3480 no). Respaldo de MAC cuando sysName viene vacío.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.mac
+              error_handler: DISCARD_VALUE
+            - type: JAVASCRIPT
+              parameters:
+                - 'var h = String(value).replace(/[^0-9A-Fa-f]/g, '''').toUpperCase(); if (h.length !== 12) throw ''sin dato''; return h.match(/../g).join('':'');'
+              error_handler: DISCARD_VALUE
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: gs.poll
+          tags:
+            - tag: component
+              value: inventario
+            - tag: source
+              value: web
         - uuid: 97830c0109ee47d99b3cac0d99cdccda
           name: MAC
           type: DEPENDENT
@@ -216,13 +325,14 @@ zabbix_export:
           history: 90d
           value_type: CHAR
           trends: '0'
-          description: 'Sale de sysName (SNMP).'
+          description: 'Sale de sysName (SNMP), formato <modelo>_<MAC>. El GXV34xx deja sysName vacío y no publica la MAC por SNMP: sin dato en ese modelo.'
           inventory_link: MACADDRESS_A
           preprocessing:
             - type: REGEX
               parameters:
                 - '_([0-9A-Fa-f]{12})$'
                 - \1
+              error_handler: DISCARD_VALUE
             - type: JAVASCRIPT
               parameters:
                 - 'return value.toUpperCase().match(/../g).join(":");'
@@ -241,13 +351,14 @@ zabbix_export:
           history: 90d
           value_type: CHAR
           trends: '0'
-          description: 'Sale de sysName (SNMP).'
+          description: 'Sale de sysName (SNMP), formato <modelo>_<MAC>. En GXV34xx sysName viene vacío: ver SNMP: familia detectada.'
           inventory_link: MODEL
           preprocessing:
             - type: REGEX
               parameters:
                 - '^([A-Za-z0-9]+)_'
                 - \1
+              error_handler: DISCARD_VALUE
             - type: JAVASCRIPT
               parameters:
                 - 'return value.toUpperCase();'
@@ -260,18 +371,36 @@ zabbix_export:
               value: snmp
         - uuid: 3b4c73b5f3ca4a978871002861aa0400
           name: 'Número de parte'
-          type: SNMP_AGENT
-          snmp_oid: 1.3.6.1.4.1.42397.1.3.1.0.0
+          type: DEPENDENT
           key: gs.inv.partnumber
-          delay: 1h
+          delay: '0'
           history: 90d
           value_type: CHAR
           trends: '0'
-          description: 'Rama Grandstream 42397.1.3.1 (validado: 9620007114A en GXP2135). Sin inventario por ahora: el campo Hardware lo usaba Versión de hardware de la v1.5.1.'
+          description: 'GXP/GRP: 42397.1.3.1.0.0 (validado: 9620007114A en GXP2135, 9620009527A en GRP2613). GXV34xx: 42397.1.4.1.0 (9630009950A en GXV3450). Es del modelo, no único por equipo.'
           preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  // Rama Grandstream segun el agente: 42397.1.3.x = GXP/GRP (net-snmp), 42397.1.4.x = GXV34xx (AGENT++).
+                  var L = value.split('\n'), v = {}, i, m, fam = '';
+                  for (i = 0; i < L.length; i++) {
+                    m = L[i].match(/^\.?(1\.3\.6\.1\.4\.1\.42397\.1\.[0-9.]+) = (?:[A-Za-z0-9-]+: ?)?(.*)$/);
+                    if (!m) continue;
+                    v[m[1]] = m[2].replace(/^"([\s\S]*)"$/, '$1');
+                    if (!fam && m[1].indexOf('1.3.6.1.4.1.42397.1.3.') === 0) fam = 'GXP/GRP';
+                    if (!fam && m[1].indexOf('1.3.6.1.4.1.42397.1.4.') === 0) fam = 'GXV';
+                  }
+                  if (!fam) throw 'El teléfono no publica la rama Grandstream 42397.1.3 ni 42397.1.4';
+                  var OID = { 'GXP/GRP': '3.1.0.0', 'GXV': '4.1.0' };
+                  var o = '1.3.6.1.4.1.42397.1.' + OID[fam];
+                  if (!(o in v)) throw 'No existe ' + o + ' (rama ' + fam + ')';
+                  return v[o];
             - type: DISCARD_UNCHANGED_HEARTBEAT
               parameters:
                 - 1d
+          master_item:
+            key: gs.snmp.walk
           tags:
             - tag: component
               value: inventario
@@ -300,14 +429,33 @@ zabbix_export:
               value: cti
         - uuid: e9d6cedbd36f4190be97bb2a8ea00a0d
           name: 'DND (No molestar)'
-          type: SNMP_AGENT
-          snmp_oid: 1.3.6.1.4.1.42397.1.3.2.2.0.0
+          type: DEPENDENT
           key: gs.phone.dnd
-          delay: '{$GS.SNMP.INTERVAL}'
+          delay: '0'
           history: 90d
-          description: 'Rama Grandstream 42397.1.3.2.2. Validado: 1 al activar DND, 0 al desactivar. Es global del teléfono.'
+          description: 'Global del teléfono. GXP/GRP: 42397.1.3.2.2.0.0 (validado: 1 al activar DND, 0 al desactivar). GXV34xx: 42397.1.4.2.2.0 (PENDIENTE de validar activando DND).'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  // Rama Grandstream segun el agente: 42397.1.3.x = GXP/GRP (net-snmp), 42397.1.4.x = GXV34xx (AGENT++).
+                  var L = value.split('\n'), v = {}, i, m, fam = '';
+                  for (i = 0; i < L.length; i++) {
+                    m = L[i].match(/^\.?(1\.3\.6\.1\.4\.1\.42397\.1\.[0-9.]+) = (?:[A-Za-z0-9-]+: ?)?(.*)$/);
+                    if (!m) continue;
+                    v[m[1]] = m[2].replace(/^"([\s\S]*)"$/, '$1');
+                    if (!fam && m[1].indexOf('1.3.6.1.4.1.42397.1.3.') === 0) fam = 'GXP/GRP';
+                    if (!fam && m[1].indexOf('1.3.6.1.4.1.42397.1.4.') === 0) fam = 'GXV';
+                  }
+                  if (!fam) throw 'El teléfono no publica la rama Grandstream 42397.1.3 ni 42397.1.4';
+                  var OID = { 'GXP/GRP': '3.2.2.0.0', 'GXV': '4.2.2.0' };
+                  var o = '1.3.6.1.4.1.42397.1.' + OID[fam];
+                  if (!(o in v)) throw 'No existe ' + o + ' (rama ' + fam + ')';
+                  return v[o];
           valuemap:
             name: 'GS DND'
+          master_item:
+            key: gs.snmp.walk
           tags:
             - tag: component
               value: llamada
@@ -322,7 +470,7 @@ zabbix_export:
               manual_close: 'YES'
               dependencies:
                 - name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
-                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],#3)=0'
+                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],5m)=0'
               tags:
                 - tag: scope
                   value: notice
@@ -486,7 +634,18 @@ zabbix_export:
               }
             }
             var last = { status: '', text: '' };
+            // Un reintento ante errores de conexión (reset, respuesta vacía). Un timeout no se reintenta:
+            // el tiempo de cada petición es lo que le queda al item, así que ya no habría margen.
+            function retryable(e) { return !/timed? ?out|timeout/i.test(String(e)); }
             function request(method, path, data, url0) {
+              try { return request1(method, path, data, url0); }
+              catch (e) {
+                if (!retryable(e)) throw e;
+                out.retries = (out.retries || 0) + 1;
+                return request1(method, path, data, url0);
+              }
+            }
+            function request1(method, path, data, url0) {
               var r = new HttpRequest(), ch = cookieHeader(), b = url0 || base, url = b + path, t;
               // Encabezados de navegador: el teléfono responde 403 al login sin Origin/Referer.
               r.addHeader('User-Agent: Mozilla/5.0 (Zabbix GS-Monitor)');
@@ -548,7 +707,7 @@ zabbix_export:
             out.base = base;
             cookies = {};
             
-            // 1-GXV) GXV34xx: web /api con token. nonce + PBKDF2-HMAC-SHA256 (10000) + HMAC(sha256(MAC)) + SHA256 (como su web).
+            // 1-GXV) GXV34xx: web /api con token. GXV3450: nonce + PBKDF2-HMAC-SHA256 (10000) + HMAC(sha256(MAC)) + SHA256. GXV3480: sha256(usuario:nonce:contraseña). Como su web.
             //        Un solo intento de login; si falla se informa failTimes y no se reintenta.
             var QOSP = ['1558', '1559', '1560', '51', '87'];
             var CODECP = { '1': ['57', '58', '59', '60', '61', '62', '46', '98'], '2': ['451', '452', '453', '454', '455', '456', '457', '458'],
@@ -570,6 +729,14 @@ zabbix_export:
               out.base = base;
               var gtok = null;
               var gx = function (method, path, body) {
+                try { return gx1(method, path, body); }
+                catch (e) {
+                  if (!retryable(e)) throw e;
+                  out.retries = (out.retries || 0) + 1;
+                  return gx1(method, path, body);
+                }
+              };
+              var gx1 = function (method, path, body) {
                 var r = new HttpRequest(), t;
                 var u = base + path + (path.indexOf('?') >= 0 ? '&' : '?') + 'time=' + new Date().getTime();
                 r.addHeader('Content-Type: application/json');
@@ -588,12 +755,26 @@ zabbix_export:
                 try {
                   var sinfo = gx('GET', '/api/sysinfo/basic');
                   var gmac = (sinfo && sinfo.data) ? String(sinfo.data.mac || '') : '';
+                  // Modelo y MAC por la web (público, sin login): el GXV deja sysName vacío. El GXV3480 no trae la MAC aquí.
+                  if (sinfo && sinfo.data) {
+                    out.model = String(sinfo.data.product_name || sinfo.data.product || '').toUpperCase();
+                    out.mac = gmac;
+                  }
                   var gn = gx('GET', '/api/auth/nonce?username=' + encodeURIComponent(guser));
                   var gnd = (gn && gn.data) ? gn.data : {};
-                  if (!gmac || !gnd.nonce || !gnd.rand) {
+                  var gsec = null;
+                  if (typeof gnd === 'string' && gnd.length) {
+                    // GXV3480 (y firmware que responde el nonce como texto): su web calcula sha256(usuario:nonce:contraseña) en hex.
+                    gsec = gsSha256(guser + ':' + gnd + ':' + gpw);
+                    out.gxv_login = 'sha256';
+                  } else if (gmac && gnd.nonce && gnd.rand) {
+                    // GXV3450: nonce + rand + MAC (PBKDF2/HMAC).
+                    gsec = gsGxvSecret(guser, gpw, String(gnd.nonce), String(gnd.rand).substring(0, 16), gmac);
+                    out.gxv_login = 'pbkdf2';
+                  }
+                  if (!gsec) {
                     out.errors.push('login: sin MAC o nonce del GXV, no se intenta (' + snippet() + ')');
                   } else {
-                    var gsec = gsGxvSecret(guser, gpw, String(gnd.nonce), String(gnd.rand).substring(0, 16), gmac);
                     var gl = gx('POST', '/api/auth/login', { username: guser, password: gsec, isWakeup: 0 });
                     var gld = (gl && gl.data) ? gl.data : {};
                     if (gld.token) {
@@ -877,7 +1058,7 @@ zabbix_export:
               description: 'El teléfono marca el audio con un DSCP distinto del esperado; si la red prioriza solo EF (46), la voz no tiene prioridad.'
               dependencies:
                 - name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
-                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],#3)=0'
+                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],5m)=0'
               tags:
                 - tag: scope
                   value: config
@@ -911,10 +1092,59 @@ zabbix_export:
               description: 'El teléfono marca la señalización SIP con un DSCP distinto del esperado.'
               dependencies:
                 - name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
-                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],#3)=0'
+                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],5m)=0'
               tags:
                 - tag: scope
                   value: config
+        - uuid: 94ba4c8b6e0f425a933547dab1cfda8f
+          name: 'SNMP: rama Grandstream (crudo)'
+          type: SNMP_AGENT
+          snmp_oid: 'walk[1.3.6.1.4.1.42397.1]'
+          key: gs.snmp.walk
+          delay: '{$GS.SNMP.INTERVAL}'
+          history: '0'
+          value_type: TEXT
+          trends: '0'
+          description: 'Lee de una vez la rama privada de Grandstream. Los GXP/GRP (net-snmp) la publican en 42397.1.3.x y los GXV34xx (AGENT++) en 42397.1.4.x; firmware, número de parte, DND y registro por cuenta toman de aquí el OID que corresponde a cada familia.'
+          tags:
+            - tag: component
+              value: raw
+            - tag: source
+              value: snmp
+        - uuid: ebb5b54dbd1f47c09115e0cc9c0bee17
+          name: 'SNMP: familia detectada'
+          type: DEPENDENT
+          key: gs.snmp.family
+          delay: '0'
+          history: 90d
+          value_type: CHAR
+          trends: '0'
+          description: 'GXP/GRP si el teléfono publica 42397.1.3.x; GXV si publica 42397.1.4.x.'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  // Rama Grandstream segun el agente: 42397.1.3.x = GXP/GRP (net-snmp), 42397.1.4.x = GXV34xx (AGENT++).
+                  var L = value.split('\n'), v = {}, i, m, fam = '';
+                  for (i = 0; i < L.length; i++) {
+                    m = L[i].match(/^\.?(1\.3\.6\.1\.4\.1\.42397\.1\.[0-9.]+) = (?:[A-Za-z0-9-]+: ?)?(.*)$/);
+                    if (!m) continue;
+                    v[m[1]] = m[2].replace(/^"([\s\S]*)"$/, '$1');
+                    if (!fam && m[1].indexOf('1.3.6.1.4.1.42397.1.3.') === 0) fam = 'GXP/GRP';
+                    if (!fam && m[1].indexOf('1.3.6.1.4.1.42397.1.4.') === 0) fam = 'GXV';
+                  }
+                  if (!fam) throw 'El teléfono no publica la rama Grandstream 42397.1.3 ni 42397.1.4';
+                  return fam;
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: gs.snmp.walk
+          tags:
+            - tag: component
+              value: inventario
+            - tag: source
+              value: snmp
         - uuid: 471edd15e39c44eda6721582add3ed6a
           name: 'SNMP: descripción del sistema'
           type: SNMP_AGENT
@@ -955,14 +1185,14 @@ zabbix_export:
             - tag: source
               value: snmp
         - uuid: f75426814bd94b5c85440337a10430ac
-          name: 'SNMP: uptime del sistema'
+          name: 'SNMP: uptime del agente'
           type: SNMP_AGENT
           snmp_oid: 1.3.6.1.2.1.1.3.0
           key: gs.snmp.uptime
           delay: '{$GS.SNMP.INTERVAL}'
           history: 90d
           units: uptime
-          description: 'sysUpTime (MIB-II). Detecta reinicios: PoE, energía o cuelgues.'
+          description: 'sysUpTime (RFC 3418): tiempo desde que arrancó el agente SNMP, NO el teléfono. En GRP2613 y GXV el agente se reinicia solo con el teléfono encendido, así que no sirve para detectar reinicios (sin triggers desde v1.8.3). Se conserva como prueba de que el SNMP responde (trigger SNMP no responde).'
           preprocessing:
             - type: MULTIPLIER
               parameters:
@@ -973,15 +1203,6 @@ zabbix_export:
             - tag: source
               value: snmp
           triggers:
-            - uuid: f98f01b39c664c18ba979ca6809b22a8
-              expression: 'last(/Grandstream IP Phone by HTTP/gs.snmp.uptime)<10m'
-              name: 'Grandstream {HOST.NAME}: el teléfono se reinició (uptime {ITEM.LASTVALUE})'
-              priority: WARNING
-              description: 'Reinicio en los últimos 10 minutos. Si no fue programado, revisar PoE/energía del puerto.'
-              manual_close: 'YES'
-              tags:
-                - tag: scope
-                  value: availability
             - uuid: 5ef70facf71e44c78b57af0144f4bdc7
               expression: 'nodata(/Grandstream IP Phone by HTTP/gs.snmp.uptime,{$GS.SNMP.NODATA})=1'
               name: 'Grandstream {HOST.NAME}: SNMP no responde ({$GS.SNMP.NODATA})'
@@ -989,7 +1210,7 @@ zabbix_export:
               description: 'Responde a ping pero no a SNMP: SNMP deshabilitado, versión o comunidad incorrecta (macro SNMP_COMMUNITY) o falta la interfaz SNMP en el host. Sin SNMP no hay registro ni DND.'
               dependencies:
                 - name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
-                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],#3)=0'
+                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],5m)=0'
               tags:
                 - tag: scope
                   value: availability
@@ -1021,7 +1242,7 @@ zabbix_export:
               description: 'Puede indicar que el usuario oye bajo (revisar calidad de audio) o provocar eco del lado remoto.'
               dependencies:
                 - name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
-                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],#3)=0'
+                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],5m)=0'
               tags:
                 - tag: scope
                   value: config
@@ -1063,7 +1284,7 @@ zabbix_export:
               priority: WARNING
               dependencies:
                 - name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
-                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],#3)=0'
+                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],5m)=0'
               tags:
                 - tag: scope
                   value: performance
@@ -1085,7 +1306,7 @@ zabbix_export:
               priority: WARNING
               dependencies:
                 - name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
-                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],#3)=0'
+                  expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],5m)=0'
               tags:
                 - tag: scope
                   value: performance
@@ -1102,10 +1323,10 @@ zabbix_export:
               value: red
           triggers:
             - uuid: ceebe65c770c4131905f5fdd6da299fc
-              expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],#3)=0'
+              expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],5m)=0'
               name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
               priority: HIGH
-              description: 'Tres lecturas seguidas sin respuesta: apagado, sin PoE, cable o puerto caído.'
+              description: 'Sin respuesta a ping durante 5 minutos seguidos: apagado, sin PoE, cable o puerto caído.'
               tags:
                 - tag: scope
                   value: availability
@@ -1184,20 +1405,39 @@ zabbix_export:
                   manual_close: 'YES'
                   dependencies:
                     - name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
-                      expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],#3)=0'
+                      expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],5m)=0'
                   tags:
                     - tag: scope
                       value: config
             - uuid: e53911f8b9cf44019cd966cb64fcb033
               name: 'Cuenta {#ACCOUNT} ({#SIPID}): registro'
-              type: SNMP_AGENT
-              snmp_oid: '1.3.6.1.4.1.42397.1.3.2.1.{#ACCOUNT}.0.0'
+              type: DEPENDENT
               key: 'gs.account.reg[{#ACCOUNT}]'
-              delay: '{$GS.SNMP.INTERVAL}'
+              delay: '0'
               history: 90d
-              description: 'SNMP 42397.1.3.2.1.N (validado: 1 = registrada). Servidor {#SIPSERVER} · nombre {#ACCNAME}.'
+              description: 'Registro de la cuenta (1 = registrada). GXP/GRP: 42397.1.3.2.1.N.0.0 (validado). GXV34xx: 42397.1.4.2.1.N.0 (PENDIENTE de validar). Servidor {#SIPSERVER} · nombre {#ACCNAME}.'
+              preprocessing:
+                - type: JAVASCRIPT
+                  parameters:
+                    - |
+                      // Rama Grandstream segun el agente: 42397.1.3.x = GXP/GRP (net-snmp), 42397.1.4.x = GXV34xx (AGENT++).
+                      var L = value.split('\n'), v = {}, i, m, fam = '';
+                      for (i = 0; i < L.length; i++) {
+                        m = L[i].match(/^\.?(1\.3\.6\.1\.4\.1\.42397\.1\.[0-9.]+) = (?:[A-Za-z0-9-]+: ?)?(.*)$/);
+                        if (!m) continue;
+                        v[m[1]] = m[2].replace(/^"([\s\S]*)"$/, '$1');
+                        if (!fam && m[1].indexOf('1.3.6.1.4.1.42397.1.3.') === 0) fam = 'GXP/GRP';
+                        if (!fam && m[1].indexOf('1.3.6.1.4.1.42397.1.4.') === 0) fam = 'GXV';
+                      }
+                      if (!fam) throw 'El teléfono no publica la rama Grandstream 42397.1.3 ni 42397.1.4';
+                      var OID = { 'GXP/GRP': '3.2.1.{#ACCOUNT}.0.0', 'GXV': '4.2.1.{#ACCOUNT}.0' };
+                      var o = '1.3.6.1.4.1.42397.1.' + OID[fam];
+                      if (!(o in v)) throw 'No existe ' + o + ' (rama ' + fam + ')';
+                      return v[o];
               valuemap:
                 name: 'GS registro'
+              master_item:
+                key: gs.snmp.walk
               tags:
                 - tag: component
                   value: registro
@@ -1213,7 +1453,7 @@ zabbix_export:
                   description: 'El teléfono reporta por SNMP la cuenta {#ACCOUNT} ({#SIPID}@{#SIPSERVER}) sin registro en dos lecturas seguidas.'
                   dependencies:
                     - name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
-                      expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],#3)=0'
+                      expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],5m)=0'
                   tags:
                     - tag: scope
                       value: availability
@@ -1248,7 +1488,7 @@ zabbix_export:
                   manual_close: 'YES'
                   dependencies:
                     - name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
-                      expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],#3)=0'
+                      expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],5m)=0'
                   tags:
                     - tag: scope
                       value: cambio
@@ -1345,8 +1585,8 @@ zabbix_export:
           value: 10m
           description: 'Sin respuesta SNMP este tiempo → aviso.'
         - macro: '{$GS.TIMEOUT}'
-          value: 25s
-          description: 'Timeout total del item Script (login + consultas). El login del GXV calcula PBKDF2 (unos 3 s).'
+          value: 60s
+          description: 'Timeout total del item Script (login + consultas; máximo de Zabbix 7.0: 10m). El login del GXV calcula PBKDF2 (unos 3 s).'
         - macro: '{$GS.VOLUME.CALL.MAX}'
           value: '8'
           description: 'Volumen de llamada que se considera "al máximo" (GXV3450: escala 1 a 8).'
