@@ -39,15 +39,23 @@ class PanelData extends CController {
 	protected function doAction() {
 		$out = ['ahora' => time(), 'hosts' => [], 'items' => [], 'trig' => [], 'error' => ''];
 
-		$templates = API::Template()->get([
-			'output' => ['templateid'],
-			'filter' => ['host' => [self::TEMPLATE]]
-		]);
+		/*
+		 * Solo se necesita el ID del template. No se usa template.get porque en Zabbix 7.0 un usuario
+		 * que no es Super admin solo ve los templates de grupos de templates con permiso, y el panel
+		 * quedaba vacío. El ID se lee directo de la tabla hosts (no expone datos del template); los
+		 * teléfonos se siguen pidiendo con host.get, que aplica los permisos del usuario sobre los
+		 * grupos de hosts.
+		 */
+		$template = DBfetch(DBselect(
+			'SELECT h.hostid FROM hosts h'.
+			' WHERE h.host='.zbx_dbstr(self::TEMPLATE).
+				' AND h.status='.HOST_STATUS_TEMPLATE
+		));
 
-		if (!$templates) {
+		if (!$template) {
 			$out['error'] = self::es()
-				? 'Tu usuario no ve el template "'.self::TEMPLATE.'" o no existe.'
-				: 'Your user cannot see the template "'.self::TEMPLATE.'" or it does not exist.';
+				? 'No existe el template "'.self::TEMPLATE.'".'
+				: 'The template "'.self::TEMPLATE.'" does not exist.';
 			return $this->responder($out);
 		}
 
@@ -55,7 +63,7 @@ class PanelData extends CController {
 			'output' => ['hostid', 'name', 'host', 'maintenance_status'],
 			'selectHostGroups' => ['groupid', 'name'],
 			'selectInterfaces' => ['ip', 'dns', 'useip', 'main', 'type'],
-			'templateids' => [$templates[0]['templateid']],
+			'templateids' => [$template['hostid']],
 			'monitored_hosts' => true
 		];
 

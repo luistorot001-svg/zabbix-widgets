@@ -81,7 +81,8 @@ Arriba de `actions/PanelData.php`:
 ## Permisos para otros usuarios
 
 El usuario necesita permiso de lectura sobre el grupo de hosts de los teléfonos y que su rol tenga
-el módulo permitido (**Users › User roles › Access to UI elements / modules**).
+el módulo permitido (**Users › User roles › Access to UI elements / modules**). No necesita
+permiso sobre grupos de templates: el panel solo usa el ID del template para encontrar los hosts.
 
 ## Desactivar o quitar
 

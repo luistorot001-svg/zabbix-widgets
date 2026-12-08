@@ -1,5 +1,12 @@
 # Cambios
 
+## 2.3.1
+- Corrige que un usuario que no es Super admin veía "Tu usuario no ve el template..." y 0
+  teléfonos aunque tuviera permiso sobre los grupos de hosts de los teléfonos. En Zabbix 7.0
+  `template.get` solo devuelve templates de grupos de templates con permiso, así que el panel ya
+  no lo usa: lee solo el ID del template y pide los teléfonos con `host.get`, que sigue aplicando
+  los permisos del usuario. Ya no hace falta dar permiso sobre grupos de templates.
+
 ## 2.3.0
 - Nuevo selector **Problemas desde** junto al grupo: elige la severidad mínima de los problemas que
   se muestran (Todas, Información, Aviso, Media, Alta, Desastre). Los problemas por debajo no
