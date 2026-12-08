@@ -1,0 +1,198 @@
+/* Widget Indicador y barras */
+.gb {
+	height: 100%;
+	box-sizing: border-box;
+	padding: 4px 10px 6px;
+}
+
+.gb a {
+	color: inherit !important;
+	text-decoration: none !important;
+}
+
+.gb-label {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-size: 12px;
+	opacity: .85;
+}
+
+.gb-units,
+.gb-svg-units {
+	font-size: .6em;
+	font-weight: normal;
+}
+
+.gb-nodata {
+	opacity: .5;
+}
+
+.gb-note {
+	font-size: 11px;
+	opacity: .7;
+}
+
+/* ---- Indicadores (arcos) ---- */
+.gb-gauges {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	grid-auto-rows: minmax(110px, 1fr);
+	gap: 8px;
+}
+
+.gb-cell {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+	text-align: center;
+}
+
+.gb-svg-box {
+	flex: 1 1 auto;
+	min-height: 0;
+}
+
+.gb-svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.gb-track {
+	fill: none;
+	stroke: rgba(128, 128, 128, .22);
+	stroke-width: 18px;
+}
+
+.gb-fill {
+	fill: none;
+	stroke-width: 18px;
+}
+
+.gb-marker {
+	fill: none;
+	stroke-width: 5px;
+}
+
+.gb-svg-value {
+	font-size: 34px;
+	font-weight: bold;
+	fill: currentColor;
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---- Barras horizontales ---- */
+.gb-bars-h {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-evenly;
+	gap: 6px;
+}
+
+.gb-bars-h .gb-row {
+	display: grid;
+	grid-template-columns: minmax(70px, 22%) 1fr minmax(64px, auto);
+	align-items: center;
+	gap: 10px;
+	flex: 1 1 0;
+	max-height: 64px;
+	min-height: 18px;
+}
+
+.gb-bars-h .gb-track-box {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	gap: 2px;
+}
+
+.gb-bars-h .gb-track-bar {
+	flex: 1 1 auto;
+}
+
+.gb-bar-markers {
+	position: relative;
+	flex: 0 0 3px;
+}
+
+.gb-bar-marker {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+}
+
+.gb-bar-value {
+	font-size: 18px;
+	font-weight: bold;
+	text-align: right;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---- Barras verticales ---- */
+.gb-bars-v {
+	display: flex;
+	gap: 10px;
+}
+
+.gb-bars-v .gb-row {
+	display: flex;
+	flex-direction: column-reverse;
+	align-items: stretch;
+	flex: 1 1 0;
+	min-width: 0;
+	gap: 4px;
+	text-align: center;
+}
+
+.gb-bars-v .gb-track-box {
+	display: flex;
+	flex: 1 1 auto;
+	min-height: 0;
+}
+
+.gb-bars-v .gb-track-bar {
+	flex: 1 1 auto;
+}
+
+.gb-bars-v .gb-bar-value {
+	order: 0;
+	text-align: center;
+}
+
+/* ---- Pista y relleno de barra ---- */
+.gb-track-bar {
+	position: relative;
+	border-radius: 3px;
+	overflow: hidden;
+	background: rgba(128, 128, 128, .18);
+}
+
+.gb-bar-fill,
+.gb-lcd-off {
+	position: absolute;
+	inset: 0;
+}
+
+/* LCD: celdas separadas; la escala apagada se ve tenue. */
+.gb-style-lcd .gb-track-bar {
+	background: transparent;
+}
+
+.gb-style-lcd .gb-lcd-off {
+	opacity: .15;
+}
+
+.gb-bars-h.gb-style-lcd .gb-bar-fill,
+.gb-bars-h.gb-style-lcd .gb-lcd-off {
+	-webkit-mask-image: repeating-linear-gradient(to right, #000 0 8px, transparent 8px 11px);
+	mask-image: repeating-linear-gradient(to right, #000 0 8px, transparent 8px 11px);
+}
+
+.gb-bars-v.gb-style-lcd .gb-bar-fill,
+.gb-bars-v.gb-style-lcd .gb-lcd-off {
+	-webkit-mask-image: repeating-linear-gradient(to top, #000 0 8px, transparent 8px 11px);
+	mask-image: repeating-linear-gradient(to top, #000 0 8px, transparent 8px 11px);
+}

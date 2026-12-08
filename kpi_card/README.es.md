@@ -12,6 +12,7 @@ Widget de dashboard para **Zabbix 7.0** que muestra el valor de un ítem numéri
 
 ![Vista previa, tema claro](docs/vista-previa-claro.png)
 ![Vista previa, tema oscuro](docs/vista-previa-oscuro.png)
+![Vista previa, fondos de color](docs/vista-previa-fondo.png)
 
 ## Requisitos
 
@@ -36,10 +37,13 @@ Widget de dashboard para **Zabbix 7.0** que muestra el valor de un ítem numéri
 | Si el valor sube es | Bueno (flecha verde), Malo (flecha roja) o Neutral. Ej.: tráfico = Bueno, CPU = Malo. |
 | Decimales, Unidades | Formato del número. Unidades vacías = las del ítem (con K, M, G automáticos). |
 | Tamaño del valor (%) | Tamaño del número respecto al alto de la tarjeta. |
+| Unidades más pequeñas | Muestra las unidades (%, Mbps...) más chicas que el número. Activado por defecto. |
+| Color de fondo | Color fijo de la tarjeta, con texto y gráfica en blanco. Vacío = fondo del tema. |
+| Fondo con degradado | Agrega un degradado diagonal suave al color de fondo. Desactivado = color plano. |
 | Color de la gráfica, Rellenar | Color de la línea y si se rellena el área debajo. |
 | Sin datos después de (min) | Si el último dato es más viejo, el número se ve atenuado y sin color de umbral. 0 = no revisar. |
 | Umbrales | Lista de valor + color. Se usa el color del umbral más alto que el valor alcanzó. Acepta sufijos (`10M`, `1G`, `5m`). |
-| Color del umbral en | Solo el número, o todo el fondo (texto y gráfica pasan a blanco). |
+| Color del umbral en | Solo el número, o todo el fondo (texto y gráfica pasan a blanco). En el fondo, el color del umbral reemplaza al color de fondo fijo. |
 
 ## Notas
 

@@ -54,7 +54,10 @@ class WidgetView extends CControllerDashboardWidgetView {
 			'label' => array_key_exists(Widget::SHOW_LABEL, $show)
 				? ($f['label'] !== '' ? $f['label'] : $item['name'])
 				: null,
-			'value' => $value !== null ? $this->format($value, $units) : null,
+			'value' => $value !== null ? $this->formatParts($value, $units) : null,
+			'units_small' => (int) $f['units_small'] === 1,
+			'bg_color' => $f['bg_color'],
+			'bg_gradient' => (int) $f['bg_gradient'] === 1,
 			'nodata_text' => Widget::t('Sin datos', 'No data'),
 			'is_stale' => $is_stale,
 			'time' => array_key_exists(Widget::SHOW_TIME, $show) && $last !== null
@@ -267,6 +270,20 @@ class WidgetView extends CControllerDashboardWidgetView {
 		}
 
 		return $color;
+	}
+
+	/**
+	 * Número y unidades por separado, para dibujar las unidades más pequeñas.
+	 */
+	private function formatParts(float $value, string $units): array {
+		$raw = convertUnitsRaw([
+			'value' => (string) $value,
+			'units' => $units,
+			'decimals' => (int) $this->fields_values['decimals'],
+			'decimals_exact' => true
+		]);
+
+		return ['number' => (string) $raw['value'], 'units' => (string) $raw['units']];
 	}
 
 	private function format(float $value, string $units): string {

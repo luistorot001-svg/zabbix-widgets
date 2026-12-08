@@ -12,6 +12,7 @@ Dashboard widget for **Zabbix 7.0** that shows a numeric item's value in large t
 
 ![Preview, light theme](docs/vista-previa-claro.png)
 ![Preview, dark theme](docs/vista-previa-oscuro.png)
+![Preview, colored backgrounds](docs/vista-previa-fondo.png)
 
 ## Requirements
 
@@ -36,10 +37,13 @@ Dashboard widget for **Zabbix 7.0** that shows a numeric item's value in large t
 | When the value rises it is | Good (green arrow), Bad (red arrow) or Neutral. E.g. traffic = Good, CPU = Bad. |
 | Decimals, Units | Number format. Empty units = the item's (with automatic K, M, G). |
 | Value size (%) | Size of the number relative to the card height. |
+| Smaller units | Shows the units (%, Mbps...) smaller than the number. On by default. |
+| Background color | Fixed card color, with white text and sparkline. Empty = theme background. |
+| Gradient background | Adds a soft diagonal gradient to the background color. Off = flat color. |
 | Sparkline color, Fill under the line | Line color and whether the area below it is filled. |
 | No data after (min) | If the last value is older, the number is dimmed and has no threshold color. 0 = don't check. |
 | Thresholds | List of value + color. The color of the highest threshold the value reached is used. Accepts suffixes (`10M`, `1G`, `5m`). |
-| Threshold color on | Only the number, or the whole background (text and sparkline turn white). |
+| Threshold color on | Only the number, or the whole background (text and sparkline turn white). On the background, the threshold color replaces the fixed background color. |
 
 ## Notes
 

@@ -1,0 +1,27 @@
+{
+	"manifest_version": 2.0,
+	"id": "group_status",
+	"type": "widget",
+	"name": "Group status",
+	"namespace": "GroupStatus",
+	"version": "1.0.0",
+	"author": "luistorot001-svg",
+	"url": "https://github.com/luistorot001-svg/zabbix-widgets",
+	"description": "One tile per host group (or host) colored by its worst active problem, with problem counts and hosts OK.",
+	"widget": {
+		"js_class": "CWidgetGroupStatus",
+		"size": {
+			"width": 36,
+			"height": 4
+		}
+	},
+	"actions": {
+		"widget.group_status.view": {
+			"class": "WidgetView"
+		}
+	},
+	"assets": {
+		"js": ["class.widget.js"],
+		"css": ["widget.css"]
+	}
+}

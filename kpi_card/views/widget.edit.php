@@ -47,6 +47,15 @@ use Zabbix\Widgets\Fields\CWidgetFieldColumnsList;
 				new CWidgetFieldIntegerBoxView($data['fields']['value_size'])
 			)
 			->addField(
+				new CWidgetFieldCheckBoxView($data['fields']['units_small'])
+			)
+			->addField(
+				new CWidgetFieldColorView($data['fields']['bg_color'])
+			)
+			->addField(
+				new CWidgetFieldCheckBoxView($data['fields']['bg_gradient'])
+			)
+			->addField(
 				new CWidgetFieldColorView($data['fields']['spark_color'])
 			)
 			->addField(

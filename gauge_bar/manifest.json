@@ -1,0 +1,27 @@
+{
+	"manifest_version": 2.0,
+	"id": "gauge_bar",
+	"type": "widget",
+	"name": "Gauge and bar gauge",
+	"namespace": "GaugeBar",
+	"version": "1.0.0",
+	"author": "luistorot001-svg",
+	"url": "https://github.com/luistorot001-svg/zabbix-widgets",
+	"description": "Last value of one or more numeric items as arc gauges or bar gauges (basic, gradient or LCD), with threshold colors.",
+	"widget": {
+		"js_class": "CWidgetGaugeBar",
+		"size": {
+			"width": 24,
+			"height": 5
+		}
+	},
+	"actions": {
+		"widget.gauge_bar.view": {
+			"class": "WidgetView"
+		}
+	},
+	"assets": {
+		"js": ["class.widget.js"],
+		"css": ["widget.css"]
+	}
+}
