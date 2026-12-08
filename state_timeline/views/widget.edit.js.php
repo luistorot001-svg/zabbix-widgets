@@ -17,5 +17,26 @@ window.widget_state_timeline_form = new class {
 				use_default: false
 			});
 		}
+
+		for (const radio of this._form.querySelectorAll('[name="source"]')) {
+			radio.addEventListener('change', () => this.updateForm());
+		}
+
+		this.updateForm();
+	}
+
+	// Muestra solo los campos del origen elegido: lista de ítems o patrones.
+	updateForm() {
+		const checked = this._form.querySelector('[name="source"]:checked');
+		const is_patterns = checked !== null
+			&& checked.value === '<?= Modules\StateTimeline\Widget::SOURCE_PATTERNS ?>';
+
+		for (const element of this._form.querySelectorAll('.js-source-list')) {
+			element.style.display = is_patterns ? 'none' : '';
+		}
+
+		for (const element of this._form.querySelectorAll('.js-source-patterns')) {
+			element.style.display = is_patterns ? '' : 'none';
+		}
 	}
 };

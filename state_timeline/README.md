@@ -26,7 +26,12 @@ Useful to see at a glance the outages of WAN links, VPN tunnels, services or dev
 
 | Field | What it does |
 |---|---|
-| Items | One or more items, one row each, in the order you pick them (50 max). With **Override host** it uses the items with the same keys on the selected host. |
+| Items by | **Item list**: pick each item by hand. **Item patterns**: find items by name, like the Honeycomb widget. |
+| Items *(item list)* | One or more items, one row each, in the order you pick them (50 max). With **Override host** it uses the items with the same keys on the selected host. |
+| Host groups, Hosts, Host tags *(patterns)* | Optional filters for the hosts to search in. Subgroups are included. Empty = all monitored hosts. |
+| Item patterns *(patterns)* | Item names to look for; `*` is a wildcard (`*ping*`, `Interface * status`). `*` alone = every item. Rows are sorted by host and item name; if more than 50 items match, the first 50 are shown with a note. |
+| Item tags *(patterns)* | Optional filter by item tags. |
+| Show hosts in maintenance *(patterns)* | Off by default: hosts in maintenance are left out. |
 | Period | 1 h, 3 h, 6 h, 12 h, 1 d, 3 d, 7 d, 14 d or 30 d. |
 | UP values | Comma-separated list. Matches the value and also its value map text. Numbers are compared as numbers (`1` = `1.0`). |
 | DOWN values | Comma-separated list. Empty = anything that is not UP is DOWN. If you fill it, values in neither list show as "other value". |

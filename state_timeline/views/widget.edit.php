@@ -8,7 +8,25 @@
 
 use Modules\StateTimeline\Widget;
 
+$groupids_field = array_key_exists('groupids', $data['fields'])
+	? (new CWidgetFieldMultiSelectGroupView($data['fields']['groupids']))->addRowClass('js-source-patterns')
+	: null;
+
+$hostids_field = (new CWidgetFieldMultiSelectHostView($data['fields']['hostids']))->addRowClass('js-source-patterns');
+
+if ($groupids_field !== null) {
+	$hostids_field->setFilterPreselect([
+		'id' => $groupids_field->getId(),
+		'accept' => CMultiSelect::FILTER_PRESELECT_ACCEPT_ID,
+		'submit_as' => 'groupid'
+	]);
+}
+
 (new CWidgetFormView($data))
+	->addField(
+		new CWidgetFieldRadioButtonListView($data['fields']['source'])
+	)
+	// Lista de ítems.
 	->addField(
 		(new CWidgetFieldMultiSelectItemView($data['fields']['itemids']))
 			->setPopupParameter('value_types', [
@@ -17,10 +35,41 @@ use Modules\StateTimeline\Widget;
 				ITEM_VALUE_TYPE_UINT64,
 				ITEM_VALUE_TYPE_TEXT
 			])
+			->addRowClass('js-source-list')
 	)
 	->addField($data['templateid'] === null
-		? new CWidgetFieldMultiSelectOverrideHostView($data['fields']['override_hostid'])
+		? (new CWidgetFieldMultiSelectOverrideHostView($data['fields']['override_hostid']))
+			->addRowClass('js-source-list')
 		: null
+	)
+	// Patrones de ítem.
+	->addField($groupids_field)
+	->addField($hostids_field)
+	->addField(array_key_exists('evaltype_host', $data['fields'])
+		? (new CWidgetFieldRadioButtonListView($data['fields']['evaltype_host']))->addRowClass('js-source-patterns')
+		: null
+	)
+	->addField(array_key_exists('host_tags', $data['fields'])
+		? (new CWidgetFieldTagsView($data['fields']['host_tags']))->addRowClass('js-source-patterns')
+		: null
+	)
+	->addField(
+		(new CWidgetFieldPatternSelectItemView($data['fields']['items']))
+			->setFilterPreselect([
+				'id' => $hostids_field->getId(),
+				'accept' => CMultiSelect::FILTER_PRESELECT_ACCEPT_ID,
+				'submit_as' => 'hostid'
+			])
+			->addRowClass('js-source-patterns')
+	)
+	->addField(
+		(new CWidgetFieldRadioButtonListView($data['fields']['evaltype_item']))->addRowClass('js-source-patterns')
+	)
+	->addField(
+		(new CWidgetFieldTagsView($data['fields']['item_tags']))->addRowClass('js-source-patterns')
+	)
+	->addField(
+		(new CWidgetFieldCheckBoxView($data['fields']['maintenance']))->addRowClass('js-source-patterns')
 	)
 	->addField(
 		new CWidgetFieldSelectView($data['fields']['period'])

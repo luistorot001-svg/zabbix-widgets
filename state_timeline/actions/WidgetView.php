@@ -15,6 +15,9 @@ class WidgetView extends CControllerDashboardWidgetView {
 	// Máximo de filas, para no cargar el dashboard.
 	private const MAX_ROWS = 50;
 
+	// Ítems encontrados antes de cortar a MAX_ROWS (solo con patrones).
+	private int $total_items = 0;
+
 	protected function doAction(): void {
 		$f = $this->fields_values;
 
@@ -70,7 +73,12 @@ class WidgetView extends CControllerDashboardWidgetView {
 				Widget::STATE_OTHER => $f['other_color'],
 				Widget::STATE_NODATA => $f['nodata_color']
 			],
-			'truncated' => count($items) >= self::MAX_ROWS
+			'truncated' => $this->total_items > self::MAX_ROWS
+				? Widget::t(
+					'Se muestran '.self::MAX_ROWS.' de '.$this->total_items.' ítems. Afina los patrones o filtros.',
+					'Showing '.self::MAX_ROWS.' of '.$this->total_items.' items. Narrow the patterns or filters.'
+				)
+				: null
 		];
 
 		$this->setResponse(new CControllerResponseData($output));
@@ -80,6 +88,10 @@ class WidgetView extends CControllerDashboardWidgetView {
 	 * Ítems configurados. Con "Override host" toma los ítems con las mismas claves en ese equipo.
 	 */
 	private function getItems(): array {
+		if ((int) $this->fields_values['source'] === Widget::SOURCE_PATTERNS) {
+			return $this->getItemsByPatterns();
+		}
+
 		$f = $this->fields_values;
 		$resolve_macros = !$this->isTemplateDashboard() || $f['override_hostid'];
 
@@ -128,6 +140,93 @@ class WidgetView extends CControllerDashboardWidgetView {
 		});
 
 		return $items;
+	}
+
+	/**
+	 * Ítems activos cuyos nombres coinciden con los patrones (acepta *), filtrados por grupos, equipos,
+	 * etiquetas y mantenimiento. Ordenados por equipo y nombre.
+	 */
+	private function getItemsByPatterns(): array {
+		$f = $this->fields_values;
+		$is_template = $this->isTemplateDashboard();
+
+		if ($is_template && !$f['hostids']) {
+			return [];
+		}
+
+		$host_options = [
+			'output' => [],
+			'monitored_hosts' => true,
+			'preservekeys' => true
+		];
+		$filter_hosts = false;
+
+		if (!$is_template && $f['groupids']) {
+			$host_options['groupids'] = getSubGroups($f['groupids']);
+			$filter_hosts = true;
+		}
+
+		if ($f['hostids']) {
+			$host_options['hostids'] = $f['hostids'];
+			$filter_hosts = true;
+		}
+
+		if (!$is_template && $f['host_tags']) {
+			$host_options['evaltype'] = $f['evaltype_host'];
+			$host_options['tags'] = $f['host_tags'];
+			$filter_hosts = true;
+		}
+
+		if ((int) $f['maintenance'] !== 1) {
+			$host_options['filter'] = ['maintenance_status' => HOST_MAINTENANCE_STATUS_OFF];
+			$filter_hosts = true;
+		}
+
+		$hostids = null;
+
+		if ($filter_hosts) {
+			$hostids = array_keys(API::Host()->get($host_options));
+
+			if (!$hostids) {
+				return [];
+			}
+		}
+
+		$name_field = $is_template ? 'name' : 'name_resolved';
+		$patterns = in_array('*', $f['items'], true) ? null : $f['items'];
+
+		$items = API::Item()->get([
+			'output' => ['itemid', 'hostid', 'key_', $name_field, 'value_type'],
+			'selectHosts' => ['name'],
+			'selectValueMap' => ['mappings'],
+			'hostids' => $hostids,
+			'webitems' => true,
+			'monitored' => true,
+			'evaltype' => $f['evaltype_item'],
+			'tags' => $f['item_tags'] ?: null,
+			'search' => $patterns !== null ? [$name_field => $patterns] : null,
+			'searchWildcardsEnabled' => true,
+			'searchByAny' => true,
+			'filter' => [
+				'status' => ITEM_STATUS_ACTIVE,
+				'value_type' => [ITEM_VALUE_TYPE_FLOAT, ITEM_VALUE_TYPE_UINT64, ITEM_VALUE_TYPE_STR,
+					ITEM_VALUE_TYPE_TEXT
+				]
+			]
+		]);
+
+		$items = CArrayHelper::renameObjectsKeys($items, [$name_field => 'name']);
+
+		foreach ($items as &$item) {
+			$item['host_name'] = $item['hosts'][0]['name'] ?? '';
+		}
+		unset($item);
+
+		CArrayHelper::sort($items, ['host_name', 'name']);
+
+		$this->total_items = count($items);
+
+		return array_slice($items, 0, self::MAX_ROWS);
 	}
 
 	/**
