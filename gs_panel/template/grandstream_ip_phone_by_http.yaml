@@ -8,7 +8,8 @@ zabbix_export:
       template: 'Grandstream IP Phone by HTTP'
       name: 'Grandstream IP Phone by HTTP'
       description: |
-        Grandstream (GXP16xx/17xx/21xx, GRP26xx, GXV34xx) consultado directo al teléfono, sin depender del conmutador. v1.8.6.
+        Grandstream (GXP16xx/17xx/21xx, GRP26xx, GXV34xx) consultado directo al teléfono, sin depender del conmutador. v1.8.7.
+        v1.8.7: la detección de familia prueba primero https:443 (GRP/GXV) y después http:80 (GXP); en GRP el puerto 80 a veces se queda sin contestar y consumía todo el timeout.
         v1.8.6: "la API no entrega datos" solo tras 2 consultas fallidas seguidas (todo dentro del template, sin acciones); timeout 60 s y un reintento interno ante errores de conexión.
         v1.8.4: ping caído tras 5 minutos sin respuesta (antes 3 lecturas); "sin datos de la API" baja de Average a Warning.
         v1.8.3: sin avisos de reinicio por uptime (el agente SNMP se reinicia solo y daba falsos reinicios). Un teléfono apagado o reiniciándose lo detecta el ping.
@@ -668,7 +669,7 @@ zabbix_export:
             var fam = String(p.family || '').toUpperCase();
             if (fam !== 'GXP' && fam !== 'GRP' && fam !== 'GXV') {
               fam = '';
-              var tries = [B.GXP, B.GRP], i, t, seen = [];
+              var tries = [B.GRP, B.GXP], i, t, seen = [];  // v1.8.7: primero https:443 (GRP/GXV); el puerto 80 del GRP a veces no contesta
               for (i = 0; i < tries.length && !fam; i++) {
                 try {
                   t = String(request('GET', '/', null, tries[i]));
@@ -681,7 +682,7 @@ zabbix_export:
                       if (si && si.data && /GXV/i.test(String(si.data.product_name || si.data.product || ''))) fam = 'GXV';
                     } catch (e2) { }
                   }
-                  else if (i === 0 && /^2/.test(String(last.status))) fam = 'GXP';  // la web normal del GXP contesta 200 en http:80
+                  else if (tries[i] === B.GXP && /^2/.test(String(last.status))) fam = 'GXP';  // la web normal del GXP contesta 200 en http:80
                 } catch (e) { seen.push(tries[i] + ' ' + String(e).substring(0, 60)); }
               }
               if (!fam) {
