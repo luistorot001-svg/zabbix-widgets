@@ -1,115 +1,118 @@
-# Acceso directo
+# Shortcut
 
-Widget de dashboard para **Zabbix 7.0** que muestra una tarjeta con un **icono o una imagen (logo)** y un
-texto. El **enlace es opcional**:
+**English** | [Español](README.es.md)
 
-- **Con enlace**, la tarjeta es un botón que abre otro dashboard, una página de Zabbix o una URL externa
-  (en la misma pestaña o en una nueva).
-- **Sin enlace**, sirve para poner el **logo** de la empresa o del cliente en el dashboard.
+Dashboard widget for **Zabbix 7.0** that shows a card with an **icon or an image (logo)** and a
+label. The **link is optional**:
 
-![Vista previa, tema claro](docs/preview.png)
+- **With a link**, the card is a button that opens another dashboard, a Zabbix page or an external
+  URL (in the same tab or a new one).
+- **Without a link**, it is a way to put the company's or the customer's **logo** on the dashboard.
 
-![Vista previa, tema oscuro](docs/preview-dark.png)
+![Preview, light theme](docs/preview.png)
 
-## Idioma y tema
+![Preview, dark theme](docs/preview-dark.png)
 
-- Sigue el idioma de cada usuario (**User settings › Profile › Language**): español si lo tiene en español,
-  inglés con cualquier otro idioma. Cambia el nombre del widget y el formulario; tus textos se muestran tal cual.
-- Los colores por defecto se adaptan al tema claro u oscuro del usuario. Puedes poner una **imagen distinta
-  para el tema oscuro** (por ejemplo el logo en blanco).
+## Language and theme
 
-## Requisitos
+- Follows each user's language (**User settings › Profile › Language**): Spanish if the user has
+  Spanish, English for any other language. It changes the widget name and the form; your own texts
+  are shown as they are.
+- The default colors adapt to the user's light or dark theme. You can set a **different image for
+  the dark theme** (for example a white logo).
 
-- Zabbix 7.0 (frontend con `manifest_version` 2.0). No funciona en 6.0.
-- PHP 8.0 o superior (el que ya usa el frontend de Zabbix).
+## Requirements
 
-## Instalación
+- Zabbix 7.0 (frontend with `manifest_version` 2.0). It doesn't work on 6.0.
+- PHP 8.0 or later (the one the Zabbix frontend already uses).
 
-Comandos para un servidor con los paquetes oficiales de Zabbix en RHEL/CentOS, como root. No necesitan `git`.
+## Installation
 
-1. Descarga el repositorio y copia la carpeta del widget:
+Commands for a server with the official Zabbix packages on RHEL/CentOS, as root. They don't need `git`.
+
+1. Download the repository and copy the widget folder:
 
    ```bash
-   # Descarga la última versión del repositorio (rama main) y la descomprime en /tmp
+   # Download the latest version of the repository (main branch) and extract it in /tmp
    cd /tmp && curl -L -o zabbix-widgets.tar.gz https://github.com/luistorot001-svg/zabbix-widgets/archive/refs/heads/main.tar.gz
    tar -xzf zabbix-widgets.tar.gz
 
-   # Copia solo este widget a la carpeta de módulos de Zabbix
+   # Copy only this widget to the Zabbix modules folder
    cp -r /tmp/zabbix-widgets-main/shortcut_widget /usr/share/zabbix/modules/
 
-   # Deja los archivos con el mismo dueño que el resto del frontend (en paquetes RHEL/CentOS es root)
+   # Give the files the same owner as the rest of the frontend (root on RHEL/CentOS packages)
    chown -R root:root /usr/share/zabbix/modules/shortcut_widget
 
-   # Comprueba que está el manifest.json
+   # Check that manifest.json is there
    ls -l /usr/share/zabbix/modules/shortcut_widget
    ```
 
-2. En Zabbix: **Administration › General › Modules › Scan directory**.
-3. Busca **Acceso directo**, márcalo y pulsa **Enable**.
-4. En un dashboard: **Edit dashboard › Add widget › Acceso directo**.
+2. In Zabbix: **Administration › General › Modules › Scan directory**.
+3. Find **Shortcut**, select it and click **Enable**.
+4. On a dashboard: **Edit dashboard › Add widget › Shortcut**.
 
-No hace falta reiniciar Nginx, PHP-FPM ni el servidor de Zabbix.
+No need to restart Nginx, PHP-FPM or the Zabbix server.
 
-## Poner un logo
+## Adding a logo
 
-La forma más simple es subir el logo a Zabbix, sin tocar el servidor:
+The simplest way is to upload the logo to Zabbix, without touching the server:
 
-1. **Administration › General › Images**, en **Type** elige **Background** y pulsa **Create background**.
-2. Ponle un nombre (por ejemplo `Logo`), elige el archivo en **Upload** y pulsa **Add**. Usa PNG, JPEG o GIF;
-   un PNG con fondo transparente se ve mejor en los dos temas.
-3. En el widget: **Mostrar › Imagen de Zabbix** y elige la imagen. Las imágenes tipo *Background* salen primero
-   en la lista; también puedes usar los iconos que trae Zabbix.
-4. Deja **Texto** vacío y sube **Tamaño (%)** a 80–100 para que el logo llene el widget.
-5. Si quieres, desmarca **Show header** en el formulario para quitar la barra con el nombre del widget.
+1. **Administration › General › Images**, under **Type** choose **Background** and click **Create background**.
+2. Give it a name (for example `Logo`), choose the file in **Upload** and click **Add**. Use PNG, JPEG or GIF;
+   a PNG with a transparent background looks best in both themes.
+3. In the widget: **Show › Zabbix image** and pick the image. *Background* images come first in the
+   list; you can also use the icons that ship with Zabbix.
+4. Leave **Label** empty and raise **Size (%)** to 80–100 so the logo fills the widget.
+5. Optionally, uncheck **Show header** in the form to remove the bar with the widget name.
 
-También puedes usar **Imagen por URL** (`https://…` o una ruta del propio Zabbix como `imgs/logo.png`).
-Con URL se pueden usar imágenes SVG.
+You can also use **Image by URL** (`https://…` or a path inside Zabbix such as `imgs/logo.png`).
+SVG images can be used with a URL.
 
-## Configuración
+## Configuration
 
-| Campo | Qué hace |
+| Field | What it does |
 |---|---|
-| Mostrar | **Icono**, **Imagen de Zabbix**, **Imagen por URL** o **Solo texto** |
-| Icono | Uno de los 20 iconos incluidos (ver la vista previa) |
-| Imagen / Imagen para tema oscuro | Imagen de *Administration › General › Images*. La del tema oscuro es opcional |
-| URL de la imagen / URL para tema oscuro | Dirección de la imagen. La del tema oscuro es opcional |
-| Tamaño (%) | Tamaño del icono o la imagen respecto al widget. Por defecto 40 |
-| Texto | Texto principal. Opcional si se muestra una imagen |
-| Descripción | Segunda línea, más pequeña. Opcional |
-| Disposición | Icono o imagen **arriba del texto** o **a la izquierda** |
-| Tamaño del texto (%) | Respecto al alto del widget. Por defecto 16 |
-| Enlace | Opcional. Si lo dejas vacío, la tarjeta no es clicable |
-| Abrir en pestaña nueva | Solo aparece si hay enlace |
-| Colores | Fondo, icono y texto. Vacío = colores del tema |
+| Show | **Icon**, **Zabbix image**, **Image by URL** or **Text only** |
+| Icon | One of the 20 included icons (see the preview) |
+| Image / Image for dark theme | Image from *Administration › General › Images*. The dark theme one is optional |
+| Image URL / URL for dark theme | Image address. The dark theme one is optional |
+| Size (%) | Size of the icon or image relative to the widget. 40 by default |
+| Label | Main text. Optional if an image is shown |
+| Description | Second, smaller line. Optional |
+| Layout | Icon or image **above the text** or **on the left** |
+| Text size (%) | Relative to the widget height. 16 by default |
+| Link | Optional. If empty, the card isn't clickable |
+| Open in new tab | Only shown if there is a link |
+| Colors | Background, icon and text. Empty = theme colors |
 
-### Ejemplos de enlace
+### Link examples
 
-| Para abrir | Enlace |
+| To open | Link |
 |---|---|
-| Otro dashboard | `zabbix.php?action=dashboard.view&dashboardid=5` (copia el número de la barra de direcciones al abrir ese dashboard) |
-| Problemas | `zabbix.php?action=problem.view` |
+| Another dashboard | `zabbix.php?action=dashboard.view&dashboardid=5` (copy the number from the address bar when that dashboard is open) |
+| Problems | `zabbix.php?action=problem.view` |
 | Hosts | `zabbix.php?action=host.view` |
-| Un sitio externo | `https://www.ejemplo.com` |
+| An external site | `https://www.example.com` |
 
-El enlace acepta macros de usuario globales (por ejemplo `{$PORTAL.URL}`), igual que el widget URL de Zabbix.
-Si en *Administration › General › Other* está activada la validación de esquemas de URI, solo se aceptan
-los esquemas permitidos ahí (por defecto `http`, `https`, `ftp`, `file`, `mailto`, `tel`, `ssh`).
+The link accepts global user macros (for example `{$PORTAL.URL}`), just like Zabbix's URL widget.
+If URI scheme validation is enabled in *Administration › General › Other*, only the schemes allowed
+there are accepted (by default `http`, `https`, `ftp`, `file`, `mailto`, `tel`, `ssh`).
 
-## Desinstalar
+## Uninstall
 
-1. **Administration › General › Modules**, marca **Acceso directo** y pulsa **Disable**.
-2. Borra la carpeta: `rm -rf /usr/share/zabbix/modules/shortcut_widget`
+1. **Administration › General › Modules**, select **Shortcut** and click **Disable**.
+2. Delete the folder: `rm -rf /usr/share/zabbix/modules/shortcut_widget`
 
-## Archivos
+## Files
 
-| Archivo | Qué es |
+| File | What it is |
 |---|---|
-| `manifest.json` | Datos del widget, tamaño por defecto y archivos JS/CSS |
-| `Widget.php` | Clase del widget, iconos y textos en español/inglés |
-| `includes/WidgetForm.php` | Campos del formulario y validación |
-| `includes/CWidgetFieldImageSelect.php` | Selector de imágenes de Zabbix |
-| `actions/WidgetView.php` | Resuelve el enlace y la imagen |
-| `views/widget.edit.php`, `views/widget.edit.js.php` | Formulario de edición |
-| `views/widget.view.php` | Arma la tarjeta |
-| `assets/js/class.widget.js` | Quita el relleno para que la tarjeta cubra todo el widget |
-| `assets/css/widget.css` | Estilos, incluidos los colores del tema oscuro |
+| `manifest.json` | Widget data, default size and JS/CSS files |
+| `Widget.php` | Widget class, icons and Spanish/English texts |
+| `includes/WidgetForm.php` | Form fields and validation |
+| `includes/CWidgetFieldImageSelect.php` | Zabbix image picker |
+| `actions/WidgetView.php` | Resolves the link and the image |
+| `views/widget.edit.php`, `views/widget.edit.js.php` | Edit form |
+| `views/widget.view.php` | Builds the card |
+| `assets/js/class.widget.js` | Removes the padding so the card covers the whole widget |
+| `assets/css/widget.css` | Styles, including dark theme colors |

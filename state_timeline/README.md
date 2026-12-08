@@ -1,41 +1,43 @@
-# Línea de tiempo de estados (state_timeline)
+# State timeline (state_timeline)
 
-Widget de dashboard para **Zabbix 7.0** que dibuja una barra por ítem con lo que pasó en el periodo:
-verde = UP, rojo = DOWN, ámbar = otro valor, gris rayado = sin datos. A la derecha muestra el **% UP**.
+**English** | [Español](README.es.md)
 
-Útil para ver de un vistazo las caídas de enlaces WAN, túneles VPN, servicios o equipos en las últimas horas o días.
+Dashboard widget for **Zabbix 7.0** that draws one bar per item showing what happened during the period:
+green = UP, red = DOWN, amber = other value, striped gray = no data. The **UP %** is shown on the right.
 
-![Vista previa, tema claro](docs/vista-previa-claro.png)
-![Vista previa, tema oscuro](docs/vista-previa-oscuro.png)
+Useful to see at a glance the outages of WAN links, VPN tunnels, services or devices over the last hours or days.
 
-## Requisitos
+![Preview, light theme](docs/vista-previa-claro.png)
+![Preview, dark theme](docs/vista-previa-oscuro.png)
 
-- Zabbix 7.0 (probado en 7.0.32 con MariaDB 10.11).
-- Ítems numéricos o de texto (por ejemplo `net.if.status`, `icmpping`, un estado `up`/`down`).
-- El periodo usa el **historial** del ítem. Si eliges 30 d y el ítem guarda historial 7 d, lo anterior sale "sin datos".
+## Requirements
 
-## Instalación
+- Zabbix 7.0 (tested on 7.0.32 with MariaDB 10.11).
+- Numeric or text items (for example `net.if.status`, `icmpping`, an `up`/`down` state).
+- The period uses the item's **history**. If you pick 30 d and the item keeps 7 d of history, the older part shows as "no data".
 
-1. Copia la carpeta `state_timeline` a `/usr/share/zabbix/modules/`.
+## Installation
+
+1. Copy the `state_timeline` folder to `/usr/share/zabbix/modules/`.
 2. **Administration › General › Modules › Scan directory**.
-3. Marca **Línea de tiempo de estados** y pulsa **Enable**.
+3. Select **State timeline** and click **Enable**.
 
-## Ajustes
+## Settings
 
-| Campo | Qué hace |
+| Field | What it does |
 |---|---|
-| Ítems | Uno o varios ítems, una fila cada uno, en el orden en que los eliges (máximo 50). Con **Especificar equipo** toma los ítems con las mismas claves en el equipo elegido. |
-| Periodo | 1 h, 3 h, 6 h, 12 h, 1 d, 3 d, 7 d, 14 d o 30 d. |
-| Valores UP | Lista separada por comas. Compara el valor y también su texto de mapeo (value map). Los números se comparan como número (`1` = `1.0`). |
-| Valores DOWN | Lista separada por comas. Vacío = todo lo que no sea UP es DOWN. Si la llenas, lo que no esté en ninguna lista sale como "otro valor". |
-| Nombre de la fila | Ítem, Equipo: ítem, o Equipo. Clic en el nombre abre el historial del ítem. |
-| Mostrar % UP | Tiempo UP entre el tiempo con datos (los huecos no cuentan). |
-| Mostrar eje de tiempo | Marcas de hora (o de día en periodos largos) bajo las barras. |
-| Hueco sin datos (min) | Si entre dos valores pasa más que esto, el tramo se marca "sin datos". Ponlo arriba del intervalo de actualización del ítem. |
-| Alto de la barra, colores | Apariencia. |
+| Items | One or more items, one row each, in the order you pick them (50 max). With **Override host** it uses the items with the same keys on the selected host. |
+| Period | 1 h, 3 h, 6 h, 12 h, 1 d, 3 d, 7 d, 14 d or 30 d. |
+| UP values | Comma-separated list. Matches the value and also its value map text. Numbers are compared as numbers (`1` = `1.0`). |
+| DOWN values | Comma-separated list. Empty = anything that is not UP is DOWN. If you fill it, values in neither list show as "other value". |
+| Row name | Item, Host: item, or Host. Clicking the name opens the item's history. |
+| Show UP % | Time UP over the time with data (gaps don't count). |
+| Show time axis | Hour marks (or day marks for long periods) below the bars. |
+| No data gap (min) | If more than this passes between two values, that stretch is marked "no data". Set it above the item's update interval. |
+| Bar height, colors | Appearance. |
 
-Al pasar el mouse sobre un tramo se ve el estado, el valor, las horas de inicio y fin y la duración.
+Hovering a segment shows its state, value, start and end times and duration.
 
-## Licencia
+## License
 
-MIT, ver [LICENSE](../LICENSE).
+MIT, see [LICENSE](../LICENSE).

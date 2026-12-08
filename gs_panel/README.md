@@ -1,107 +1,111 @@
-# Panel de teléfonos Grandstream
+# Grandstream phone panel
 
-Módulo de frontend para **Zabbix 7.0** que agrega la página **Monitoring › Teléfonos** con el estado
-de los teléfonos IP Grandstream:
+**English** | [Español](README.es.md)
 
-- **Tarjetas de resumen**: teléfonos, disponibles, sin respuesta, sin registro, con DND, con
-  problemas y en mantenimiento. Al hacer clic en una, se filtra la vista.
-- **Vista Lista**: una fila por teléfono con Extensión, Teléfono, Modelo, Disponible, DND,
-  Registrado y una columna a elegir (problemas, IP, latencia, pérdida, firmware, servidor SIP,
-  etc.). Cada columna tiene su filtro, y al hacer clic en una fila se abre el detalle (cuentas SIP,
-  problemas activos, red y equipo). Clic en el título de una columna ordena la lista por ella (de
-  menor a mayor o A-Z); otro clic invierte el orden.
-- **Vista Cuadrícula**: una casilla por teléfono con su extensión y un color, pensada para una
-  pantalla de monitoreo. Verde = disponible y registrado; ámbar = responde pero tiene un problema
-  (Aviso o más grave) o una cuenta sin registro; rojo = no responde a ping; gris = sin dato o en
-  mantenimiento.
-- Filtro por grupo de hosts, **severidad mínima de los problemas** (por ejemplo, solo Media o más
-  grave) y actualización automática (de 30 s a 10 min). El grupo y la severidad se guardan en el
-  perfil de Zabbix de cada usuario, así que se conservan al volver a la página, en cualquier
-  navegador o equipo.
-- Se adapta al tema de cada usuario (Blue, Dark y los dos de alto contraste).
-- Sigue el idioma de cada usuario: español si lo tiene en español, inglés en cualquier otro. Los
-  nombres de hosts, cuentas y problemas se ven tal como están en Zabbix.
+Frontend module for **Zabbix 7.0** that adds a **Monitoring › Phones** page with the status of
+Grandstream IP phones:
 
-- **Solo lectura** sobre hosts, ítems y triggers. Usa la API interna de Zabbix con los permisos del
-  usuario que lo mira: cada usuario ve solo los hosts de sus grupos. Lo único que escribe es la
-  preferencia del propio usuario (grupo y severidad) en su perfil de Zabbix (tabla `profiles`,
-  claves `web.gs_panel.grupo` y `web.gs_panel.sev`), la misma que usa Zabbix para recordar filtros.
-- No cambia la configuración de Zabbix ni del servidor web.
+- **Summary cards**: phones, available, not responding, not registered, with DND, with problems and
+  in maintenance. Clicking one filters the view.
+- **List view**: one row per phone with Extension, Phone, Model, Available, DND, Registered and a
+  column of your choice (problems, IP, latency, loss, firmware, SIP server, etc.). Every column has
+  its own filter, and clicking a row opens the details (SIP accounts, active problems, network and
+  device). Clicking a column title sorts the list by it (ascending or A-Z); another click reverses
+  the order.
+- **Grid view**: one tile per phone with its extension and a color, meant for a monitoring screen.
+  Green = available and registered; amber = responds but has a problem (Warning or higher) or an
+  unregistered account; red = no ping reply; gray = no data or in maintenance.
+- Filter by host group, **minimum problem severity** (for example, only Average or higher) and
+  auto-refresh (from 30 s to 10 min). The group and severity are saved in each user's Zabbix
+  profile, so they are kept when you come back to the page, on any browser or computer.
+- Adapts to each user's theme (Blue, Dark and both high-contrast themes).
+- Follows each user's language: Spanish if the user has Spanish, English for any other. Host,
+  account and problem names are shown exactly as they are in Zabbix.
 
-## Requisitos
+- **Read-only** on hosts, items and triggers. It uses Zabbix's internal API with the permissions of
+  the user viewing it: each user only sees the hosts in their groups. The only thing it writes is
+  the user's own preference (group and severity) in their Zabbix profile (`profiles` table, keys
+  `web.gs_panel.grupo` and `web.gs_panel.sev`), the same place Zabbix uses to remember filters.
+- It doesn't change the Zabbix or web server configuration.
+
+## Requirements
 
 - Zabbix 7.0.
-- Hosts con el template **`Grandstream IP Phone by HTTP`**, incluido en [`template/`](template/)
-  (ver su README para importarlo). Si usas otro template, debe tener estos ítems; su nombre se
-  cambia en `actions/PanelData.php`, constante `TEMPLATE`:
+- Hosts with the **`Grandstream IP Phone by HTTP`** template, included in [`template/`](template/)
+  (see its [README](template/README.md) to import it). If you use another template, it must have
+  these items; its name is set in `actions/PanelData.php`, constant `TEMPLATE`:
 
-| Clave del ítem | Para qué la usa el panel |
+| Item key | What the panel uses it for |
 |---|---|
-| `icmpping[,3]` | Disponible (1 = responde) |
-| `icmppingsec[,10,,,,avg]` | Latencia |
-| `icmppingloss[,10]` | Pérdida |
-| `gs.phone.dnd` | DND (1 = activo) |
-| `gs.account.reg[N]` | Registro de la cuenta SIP N (1 = registrada). La extensión va entre paréntesis en el nombre del ítem |
-| `gs.account.server[N]` | Servidor SIP de la cuenta N |
-| `gs.accounts.extensions` | Extensiones |
-| `gs.snmp.uptime` | Solo para saber cuándo fue la última lectura (es el uptime del agente SNMP, no del teléfono, así que no se muestra) |
-| `gs.cti.response` | API web |
-| `gs.inv.model`, `gs.inv.firmware`, `gs.inv.mac`, `gs.inv.partnumber` | Datos del equipo |
-| `gs.web.model`, `gs.web.mac` (opcionales) | Respaldo de modelo y MAC cuando `sysName` viene vacío (GXV34xx) |
+| `icmpping[,3]` | Available (1 = responds) |
+| `icmppingsec[,10,,,,avg]` | Latency |
+| `icmppingloss[,10]` | Loss |
+| `gs.phone.dnd` | DND (1 = on) |
+| `gs.account.reg[N]` | Registration of SIP account N (1 = registered). The extension goes in parentheses in the item name |
+| `gs.account.server[N]` | SIP server of account N |
+| `gs.accounts.extensions` | Extensions |
+| `gs.snmp.uptime` | Only to know when the last reading was (it is the SNMP agent's uptime, not the phone's, so it isn't shown) |
+| `gs.cti.response` | Web API |
+| `gs.inv.model`, `gs.inv.firmware`, `gs.inv.mac`, `gs.inv.partnumber` | Device data |
+| `gs.web.model`, `gs.web.mac` (optional) | Fallback for model and MAC when `sysName` is empty (GXV34xx) |
 
-Si falta alguno, esa columna o dato aparece como "Sin dato"; el resto funciona.
+If any is missing, that column or field shows "No data"; everything else works.
 
-## Instalar
+## Install
 
-1. Copia la carpeta `gs_panel` a la carpeta de módulos del frontend. En los paquetes oficiales es
+1. Copy the `gs_panel` folder to the frontend modules folder. In the official packages it is
    `/usr/share/zabbix/modules/`:
    ```
    cp -r gs_panel /usr/share/zabbix/modules/
    ```
-2. En Zabbix: **Administration › General › Modules › Scan directory**.
-3. Busca "Panel de teléfonos Grandstream", márcalo y pulsa **Enable**.
-4. Abre **Monitoring › Teléfonos**.
+2. In Zabbix: **Administration › General › Modules › Scan directory**.
+3. Find **Grandstream phone panel**, select it and click **Enable**.
+4. Open **Monitoring › Phones**.
 
-## Actualizar desde una versión anterior
+## Upgrade from a previous version
 
-1. Borra la carpeta vieja y copia la nueva (así no quedan archivos que ya no se usan):
+1. Delete the old folder and copy the new one (so no unused files are left behind):
    ```
    rm -rf /usr/share/zabbix/modules/gs_panel
    cp -r gs_panel /usr/share/zabbix/modules/
    ```
-2. En Zabbix: **Administration › General › Modules › Scan directory**. El módulo sigue habilitado.
-3. Recarga **Monitoring › Teléfonos** con Ctrl+F5.
+2. In Zabbix: **Administration › General › Modules › Scan directory**. The module stays enabled.
+3. Reload **Monitoring › Phones** with Ctrl+F5.
 
-## Ajustes
+## Settings
 
-Arriba de `actions/PanelData.php`:
+At the top of `actions/PanelData.php`:
 
-- `TEMPLATE`: nombre del template que deben tener los teléfonos.
-- `GRUPO`: limita el panel a un grupo de hosts. Vacío = todos los que el usuario puede ver.
+- `TEMPLATE`: name of the template the phones must have.
+- `GRUPO`: limits the panel to one host group. Empty = every group the user can see.
 
-## Permisos para otros usuarios
+## Permissions for other users
 
-El usuario necesita permiso de lectura sobre el grupo de hosts de los teléfonos y que su rol tenga
-el módulo permitido (**Users › User roles › Access to UI elements / modules**). No necesita
-permiso sobre grupos de templates: el panel solo usa el ID del template para encontrar los hosts.
+The user needs read permission on the phones' host group, and their role must allow the module
+(**Users › User roles › Access to UI elements / modules**). No permission on template groups is
+needed: the panel only uses the template ID to find the hosts.
 
-## Desactivar o quitar
+## Disable or remove
 
-**Administration › General › Modules**, marca el módulo y pulsa **Disable**: el menú "Teléfonos"
-desaparece. Para quitarlo del todo, desactívalo y borra la carpeta `modules/gs_panel`.
+**Administration › General › Modules**, select the module and click **Disable**: the "Phones" menu
+entry disappears. To remove it completely, disable it and delete the `modules/gs_panel` folder.
 
-## Privacidad
+## Privacy
 
-La página carga las fuentes Comfortaa, JetBrains Mono y Poppins desde Google Fonts. Si tu red no
-sale a internet, el panel funciona igual con las fuentes del sistema.
+The page loads the Comfortaa, JetBrains Mono and Poppins fonts from Google Fonts. If your network
+has no internet access, the panel works the same with the system fonts.
 
-## Archivos
+## Files
 
-| Archivo | Qué es |
+| File | What it is |
 |---|---|
-| `manifest.json` | Datos del módulo y versión |
-| `Module.php` | Agrega "Teléfonos" al menú Monitoring |
-| `actions/PanelView.php` | La página |
-| `actions/PanelData.php` | Datos en JSON (`zabbix.php?action=gs.panel.data`) y ajustes |
-| `views/` | Vistas de las dos acciones |
-| `assets/` | HTML, CSS y JavaScript del panel |
+| `manifest.json` | Module data and version |
+| `Module.php` | Adds "Phones" to the Monitoring menu |
+| `actions/PanelView.php` | The page |
+| `actions/PanelData.php` | JSON data (`zabbix.php?action=gs.panel.data`) and settings |
+| `views/` | Views for both actions |
+| `assets/` | Panel HTML, CSS and JavaScript |
+
+## Changes
+
+See [CHANGELOG.md](CHANGELOG.md).

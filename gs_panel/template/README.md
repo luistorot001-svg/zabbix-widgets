@@ -1,49 +1,53 @@
-# Template "Grandstream IP Phone by HTTP" (Zabbix 7.0)
+# "Grandstream IP Phone by HTTP" template (Zabbix 7.0)
 
-Template que necesita el panel `gs_panel`. Consulta los teléfonos Grandstream directamente, sin depender
-de la central telefónica:
+**English** | [Español](README.es.md)
 
-- **SNMP v2c**: registro por cuenta SIP, DND, firmware, número de parte, modelo y MAC.
-- **Consulta web** (item Script, cada `{$GS.INTERVAL}`, 6 h por defecto): detecta la familia (GXP, GRP o GXV),
-  descubre las cuentas y lee servidor SIP, Feature Key Sync, QoS (DSCP de SIP y RTP), códecs y, en GXV, volúmenes.
-- **Ping** (requiere `fping` en el server o proxy): disponibilidad, pérdida y latencia.
+Template required by the `gs_panel` panel. It queries Grandstream phones directly, without relying on
+the PBX:
 
-Probado por su autor en GXP2130, GXP2135, GRP2613 y GXV3450. En GXP, el QoS RTP no está validado.
+- **SNMP v2c**: per-SIP-account registration, DND, firmware, part number, model and MAC.
+- **Web query** (Script item, every `{$GS.INTERVAL}`, 6 h by default): detects the family (GXP, GRP or GXV),
+  discovers the accounts and reads the SIP server, Feature Key Sync, QoS (SIP and RTP DSCP), codecs and, on GXV, volumes.
+- **Ping** (requires `fping` on the server or proxy): availability, loss and latency.
 
-## Importar
+Tested by its author on GXP2130, GXP2135, GRP2613 and GXV3450. On GXP, RTP QoS is not validated.
 
-1. En Zabbix: **Data collection › Templates › Import** y elige `grandstream_ip_phone_by_http.yaml`.
-2. Revisa las macros del template (abajo), sobre todo la comunidad SNMP y las contraseñas.
-3. Crea cada teléfono como host con una interfaz **SNMP v2c** con su IP y enlázale el template.
+The item, trigger and macro descriptions inside the template are in Spanish.
 
-## En el teléfono
+## Import
 
-- SNMP habilitado, con la misma comunidad que `{$SNMP_COMMUNITY}`.
-- Remote Control (en GRP: *Network Settings › Advanced Settings*): **Action URI Support** activado,
-  **Popup Window Support** desactivado y la IP del server o proxy de Zabbix en **Allowed IP List**.
+1. In Zabbix: **Data collection › Templates › Import** and choose `grandstream_ip_phone_by_http.yaml`.
+2. Review the template macros (below), especially the SNMP community and the passwords.
+3. Create each phone as a host with an **SNMP v2c** interface with its IP and link the template.
 
-## Macros principales
+## On the phone
 
-| Macro | Por defecto | Qué es |
+- SNMP enabled, with the same community as `{$SNMP_COMMUNITY}`.
+- Remote Control (on GRP: *Network Settings › Advanced Settings*): **Action URI Support** enabled,
+  **Popup Window Support** disabled and the IP of the Zabbix server or proxy in **Allowed IP List**.
+
+## Main macros
+
+| Macro | Default | What it is |
 |---|---|---|
-| `{$SNMP_COMMUNITY}` | `public` | Comunidad SNMP. **Cámbiala** por la de tu red |
-| `{$GS.PASSCODE:"GXP"}`, `{$GS.PASSCODE:"GRP"}`, `{$GS.PASSCODE:"GXV"}` | vacías (secretas) | Contraseña de admin por familia |
-| `{$GS.PASSCODE}` | vacía (secreta) | Contraseña de respaldo si la de la familia está vacía |
-| `{$GS.WEBAPI.USER}` | `admin` | Usuario web del teléfono |
-| `{$GS.INTERVAL}` | `6h` | Frecuencia de la consulta web |
-| `{$GS.TIMEOUT}` | `60s` | Tiempo máximo de cada consulta web |
-| `{$GS.DND.MAX}` | `2h` | Tiempo con DND activo antes de avisar |
-| `{$GS.ICMP.LOSS.WARN}` / `{$GS.ICMP.RTT.WARN}` | `20` / `0.15` | Umbrales de pérdida (%) y latencia (s) |
+| `{$SNMP_COMMUNITY}` | `public` | SNMP community. **Change it** to your network's |
+| `{$GS.PASSCODE:"GXP"}`, `{$GS.PASSCODE:"GRP"}`, `{$GS.PASSCODE:"GXV"}` | empty (secret) | Admin password per family |
+| `{$GS.PASSCODE}` | empty (secret) | Fallback password if the family one is empty |
+| `{$GS.WEBAPI.USER}` | `admin` | Phone web user |
+| `{$GS.INTERVAL}` | `6h` | Web query frequency |
+| `{$GS.TIMEOUT}` | `60s` | Maximum time for each web query |
+| `{$GS.DND.MAX}` | `2h` | Time with DND on before alerting |
+| `{$GS.ICMP.LOSS.WARN}` / `{$GS.ICMP.RTT.WARN}` | `20` / `0.15` | Loss (%) and latency (s) thresholds |
 
-Cada macro trae su descripción dentro del template.
+Each macro has its description inside the template.
 
-## Avisos de la consulta web
+## Web query alerts
 
-El aviso **"la API del teléfono no entrega datos"** (Warning) solo sale cuando fallan **2 consultas seguidas**,
-así que un fallo suelto (timeout, sesión ocupada) no genera alerta.
+The **"la API del teléfono no entrega datos"** alert (*the phone API is not returning data*, Warning) only fires
+when **2 queries in a row** fail, so a single failure (timeout, busy session) doesn't raise an alert.
 
-## Importante
+## Important
 
-- El teléfono admite **una sola sesión web**: cada consulta web saca a quien esté en su página. Por eso la consulta es poco frecuente.
-- Si la contraseña es incorrecta, el teléfono bloquea al admin tras varios intentos. Con las contraseñas vacías, el template no intenta iniciar sesión.
-- Las llamadas en curso no se monitorean.
+- The phone allows **a single web session**: each web query logs out whoever is on its page. That's why the query runs infrequently.
+- If the password is wrong, the phone locks the admin out after several attempts. With empty passwords, the template doesn't try to log in.
+- Calls in progress are not monitored.

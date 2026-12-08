@@ -1,50 +1,57 @@
-# Tarjeta KPI (kpi_card)
+# KPI card (kpi_card)
 
-Widget de dashboard para **Zabbix 7.0** que muestra el valor de un ítem numérico en grande, con:
+**English** | [Español](README.es.md)
 
-- **Mini gráfica** (sparkline) del periodo elegido, a lo ancho de la tarjeta.
-- **Cambio en el periodo** en %, con flecha verde o roja según si subir es bueno o malo.
-- **Mín / prom / máx** del periodo (opcional).
-- **Umbrales** de color, que pintan el número o todo el fondo de la tarjeta.
-- Clic en la tarjeta: abre la gráfica del ítem.
+Dashboard widget for **Zabbix 7.0** that shows a numeric item's value in large type, with:
 
-![Vista previa, tema claro](docs/vista-previa-claro.png)
-![Vista previa, tema oscuro](docs/vista-previa-oscuro.png)
+- A **sparkline** for the chosen period, across the full width of the card.
+- **Change in period** in %, with a green or red arrow depending on whether rising is good or bad.
+- **Min / avg / max** for the period (optional).
+- Color **thresholds** that paint the number or the whole card background.
+- Clicking the card opens the item's graph.
 
-## Requisitos
+![Preview, light theme](docs/vista-previa-claro.png)
+![Preview, dark theme](docs/vista-previa-oscuro.png)
 
-- Zabbix 7.0 (probado en 7.0.32 con MariaDB 10.11).
-- Ítems numéricos (flotante o entero sin signo).
+## Requirements
 
-## Instalación
+- Zabbix 7.0 (tested on 7.0.32 with MariaDB 10.11).
+- Numeric items (float or unsigned integer).
 
-1. Copia la carpeta `kpi_card` a `/usr/share/zabbix/modules/`.
+## Installation
+
+1. Copy the `kpi_card` folder to `/usr/share/zabbix/modules/`.
 2. **Administration › General › Modules › Scan directory**.
-3. Marca **Tarjeta KPI** y pulsa **Enable**.
+3. Select **KPI card** and click **Enable**.
 
-## Ajustes
+## Settings
 
-| Campo | Qué hace |
+| Field | What it does |
 |---|---|
-| Ítem | Ítem numérico a mostrar. Con **Especificar equipo** (override host) toma el ítem con la misma clave en el equipo que elijas en el dashboard. |
-| Mostrar | Etiqueta, mini gráfica, cambio en el periodo, mín/prom/máx y hora del dato. Si desmarcas todo, queda solo el número. |
-| Etiqueta | Texto encima del valor. Vacío = nombre del ítem. |
-| Periodo | 1 h, 3 h, 6 h, 12 h, 1 d, 7 d o 30 d. Lo usan la mini gráfica, el cambio y mín/prom/máx. |
-| Puntos de la gráfica | Cada punto (unos 60 por periodo) es el promedio, máximo o mínimo de su intervalo. |
-| Si el valor sube es | Bueno (flecha verde), Malo (flecha roja) o Neutral. Ej.: tráfico = Bueno, CPU = Malo. |
-| Decimales, Unidades | Formato del número. Unidades vacías = las del ítem (con K, M, G automáticos). |
-| Tamaño del valor (%) | Tamaño del número respecto al alto de la tarjeta. |
-| Color de la gráfica, Rellenar | Color de la línea y si se rellena el área debajo. |
-| Sin datos después de (min) | Si el último dato es más viejo, el número se ve atenuado y sin color de umbral. 0 = no revisar. |
-| Umbrales | Lista de valor + color. Se usa el color del umbral más alto que el valor alcanzó. Acepta sufijos (`10M`, `1G`, `5m`). |
-| Color del umbral en | Solo el número, o todo el fondo (texto y gráfica pasan a blanco). |
+| Item | Numeric item to show. With **Override host** it takes the item with the same key on the host you pick on the dashboard. |
+| Show | Label, sparkline, change in period, min/avg/max and data time. If you uncheck everything, only the number remains. |
+| Label | Text above the value. Empty = item name. |
+| Period | 1 h, 3 h, 6 h, 12 h, 1 d, 7 d or 30 d. Used by the sparkline, the change and min/avg/max. |
+| Sparkline points | Each point (about 60 per period) is the average, maximum or minimum of its interval. |
+| When the value rises it is | Good (green arrow), Bad (red arrow) or Neutral. E.g. traffic = Good, CPU = Bad. |
+| Decimals, Units | Number format. Empty units = the item's (with automatic K, M, G). |
+| Value size (%) | Size of the number relative to the card height. |
+| Sparkline color, Fill under the line | Line color and whether the area below it is filled. |
+| No data after (min) | If the last value is older, the number is dimmed and has no threshold color. 0 = don't check. |
+| Thresholds | List of value + color. The color of the highest threshold the value reached is used. Accepts suffixes (`10M`, `1G`, `5m`). |
+| Threshold color on | Only the number, or the whole background (text and sparkline turn white). |
 
-## Notas
+## Notes
 
-- El historial se lee de *history* o *trends* según el periodo y la retención del ítem, igual que las gráficas de Zabbix.
-- El cambio en % compara el primer punto del periodo con el último valor.
-- Los textos siguen el idioma del perfil del usuario (español, o inglés con cualquier otro idioma).
+- History is read from *history* or *trends* depending on the period and the item's retention, just like Zabbix graphs.
+- The % change compares the first point of the period with the last value.
+- The texts follow the language of the user's profile (Spanish, or English for any other language).
 
-## Licencia
+## Changes
 
-MIT, ver [LICENSE](../LICENSE).
+- **1.0.1**: the module name in *Administration › General › Modules* is now in English (**KPI card**).
+- **1.0.0**: first version.
+
+## License
+
+MIT, see [LICENSE](../LICENSE).
