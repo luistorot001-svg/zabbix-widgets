@@ -13,6 +13,7 @@ Módulos y widgets de frontend para **Zabbix 7.0 LTS**, libres para usar y adapt
 | [`kpi_card`](kpi_card/README.es.md) | Widget de dashboard | Tarjeta KPI: valor grande con mini gráfica del periodo, cambio en % y colores por umbral |
 | [`state_timeline`](state_timeline/README.es.md) | Widget de dashboard | Línea de tiempo de estados: barra UP/DOWN/sin datos por ítem en el periodo, con % de disponibilidad |
 | [`group_status`](group_status/README.es.md) | Widget de dashboard | Estado por grupo: una tarjeta por grupo o equipo, del color de su problema más grave, con conteos y equipos OK |
+| [`gauge_bar`](gauge_bar/README.es.md) | Widget de dashboard | Indicador y barras: arcos o barras (degradado, básico, LCD) para uno o varios ítems, con colores por umbral |
 | [`shortcut_widget`](shortcut_widget/README.es.md) | Widget de dashboard | Acceso directo con icono o logo y enlace opcional (otro dashboard, una página de Zabbix o una URL). Sin enlace sirve para poner un logo |
 | [`graphs_menu`](graphs_menu/README.es.md) | Módulo (menú) | Agrega **Monitoring › Graphs** debajo de Hosts, para abrir las gráficas a un clic |
 
