@@ -1,76 +1,78 @@
-# Acceso directo a Graphs
+# Graphs menu shortcut
 
-Módulo para **Zabbix 7.0** que agrega la entrada **Graphs** al menú **Monitoring**, justo debajo de **Hosts**.
+**English** | [Español](README.es.md)
 
-En Zabbix 7.0 la vista de gráficas no tiene entrada propia en el menú: solo se llega desde
-**Monitoring › Hosts**, con el enlace *Graphs* de cada host. Este módulo pone esa misma vista a un clic.
+Module for **Zabbix 7.0** that adds a **Graphs** entry to the **Monitoring** menu, right below **Hosts**.
+
+In Zabbix 7.0 the graphs view has no menu entry of its own: you can only reach it from
+**Monitoring › Hosts**, through each host's *Graphs* link. This module puts that same view one click away.
 
 ```
 Monitoring
 ├── Problems
 ├── Hosts
-├── Graphs      ← nueva
+├── Graphs      ← new
 ├── Latest data
 ├── Maps
 └── Discovery
 ```
 
-Abre la vista nativa `zabbix.php?action=charts.view`. Ahí eliges uno o varios hosts en el filtro y Zabbix
-recuerda la selección por usuario, así que la próxima vez se abre con los mismos hosts.
+It opens the native `zabbix.php?action=charts.view` view. There you pick one or more hosts in the filter
+and Zabbix remembers the selection per user, so next time it opens with the same hosts.
 
-## Qué hace y qué no
+## What it does and doesn't do
 
-- Solo agrega una entrada al menú. No crea páginas, no consulta la base de datos y no escribe nada.
-- Respeta los roles: si el rol del usuario no tiene acceso a **Monitoring › Hosts**, la entrada no aparece
-  (la vista de gráficas pide ese mismo permiso).
-- El texto usa la traducción del idioma de cada usuario: en español aparece como **Gráficos**
-  (debajo de **Equipos**).
-- Al desactivar el módulo, la entrada desaparece.
-- Cuando estás en la vista de gráficas, el menú sigue resaltando **Hosts**, igual que en Zabbix sin el
-  módulo, porque Zabbix asigna esa vista a Hosts.
+- It only adds a menu entry. It doesn't create pages, query the database or write anything.
+- It respects roles: if the user's role has no access to **Monitoring › Hosts**, the entry doesn't
+  appear (the graphs view requires that same permission).
+- The text uses Zabbix's translation for each user's language (in Spanish it shows as **Gráficos**,
+  below **Equipos**).
+- Disabling the module removes the entry.
+- While you are in the graphs view, the menu still highlights **Hosts**, just like Zabbix without the
+  module, because Zabbix assigns that view to Hosts.
 
-## Requisitos
+## Requirements
 
-- Zabbix 7.0 (frontend con `manifest_version` 2.0). No funciona en 6.0.
+- Zabbix 7.0 (frontend with `manifest_version` 2.0). It doesn't work on 6.0.
 
-## Instalación
+## Installation
 
-Comandos para un servidor con los paquetes oficiales de Zabbix en RHEL/CentOS, como root.
+Commands for a server with the official Zabbix packages on RHEL/CentOS, as root.
 
-1. Descarga el repositorio y copia la carpeta del módulo a la carpeta de módulos del frontend:
+1. Download the repository and copy the module folder to the frontend modules folder:
 
    ```bash
-   # Descarga el repositorio en /tmp
+   # Download the repository into /tmp
    cd /tmp && git clone https://github.com/luistorot001-svg/zabbix-widgets.git
 
-   # Copia solo este módulo a la carpeta de módulos de Zabbix
+   # Copy only this module to the Zabbix modules folder
    cp -r /tmp/zabbix-widgets/graphs_menu /usr/share/zabbix/modules/
 
-   # Deja los archivos con el mismo dueño que el resto del frontend (en paquetes RHEL/CentOS es root)
+   # Give the files the same owner as the rest of the frontend (root on RHEL/CentOS packages)
    chown -R root:root /usr/share/zabbix/modules/graphs_menu
 
-   # Comprueba que quedaron los tres archivos: manifest.json, Module.php y README.md
+   # Check the files are there: manifest.json, Module.php and the READMEs
    ls -l /usr/share/zabbix/modules/graphs_menu
    ```
 
-2. En Zabbix: **Administration › General › Modules › Scan directory**.
-3. Busca **Acceso directo a Graphs**, márcalo y pulsa **Enable**.
-4. Recarga la página: **Monitoring › Graphs** aparece debajo de Hosts.
+2. In Zabbix: **Administration › General › Modules › Scan directory**.
+3. Find **Graphs menu shortcut**, select it and click **Enable**.
+4. Reload the page: **Monitoring › Graphs** appears below Hosts.
 
-No hace falta reiniciar Nginx, PHP-FPM ni el servidor de Zabbix.
+No need to restart Nginx, PHP-FPM or the Zabbix server.
 
-## Desinstalar
+## Uninstall
 
-1. **Administration › General › Modules**, marca **Acceso directo a Graphs** y pulsa **Disable**.
-2. Si quieres borrar los archivos:
+1. **Administration › General › Modules**, select **Graphs menu shortcut** and click **Disable**.
+2. If you want to delete the files:
 
    ```bash
    rm -r /usr/share/zabbix/modules/graphs_menu
    ```
 
-## Cómo funciona
+## How it works
 
-`Module.php` usa la API de módulos de Zabbix 7.0: en `init()` toma el menú principal
-(`APP::Component()->get('menu.main')`), busca **Monitoring** e inserta un `CMenuItem` con la acción
-`charts.view` después de **Hosts** con `insertAfter()`. Lo probé contra las clases de menú del
-código fuente de Zabbix 7.0 (rama `release/7.0`).
+`Module.php` uses the Zabbix 7.0 module API: in `init()` it gets the main menu
+(`APP::Component()->get('menu.main')`), finds **Monitoring** and inserts a `CMenuItem` with the
+`charts.view` action after **Hosts** using `insertAfter()`. Tested against the menu classes in the
+Zabbix 7.0 source code (`release/7.0` branch).

@@ -1,46 +1,59 @@
-# Widget de cabecera
+# Header widget
 
-Widget de dashboard para **Zabbix 7.0** que pone una cabecera arriba del dashboard: título, subtítulo
-opcional y logotipo opcional, con colores, alineación y tamaño configurables.
+**English** | [Español](README.es.md)
 
-A diferencia del [widget HTML](../html_widget/), aquí no se escribe código: todo se llena en el formulario
-y el texto se muestra escapado, así que es seguro aunque otras personas editen el dashboard.
+Dashboard widget for **Zabbix 7.0** that puts a header at the top of the dashboard: title, optional
+subtitle and optional logo, with configurable colors, alignment and size.
 
-## Instalar
+Unlike the [HTML widget](../html_widget/), no code is written here: everything is filled in the form
+and the text is escaped, so it is safe even if other people edit the dashboard.
 
-1. Copia la carpeta `header_widget` a `/usr/share/zabbix/modules/`:
+## Language
+
+The widget follows each Zabbix user's language (**User settings › Profile › Language**): Spanish if
+the user has Spanish (*Cabecera*) and English for any other language (*Header*). It changes the
+widget name and the form; your own texts are shown as they are.
+
+## Install
+
+1. Copy the `header_widget` folder to `/usr/share/zabbix/modules/`:
    ```
    cp -r header_widget /usr/share/zabbix/modules/
    ```
-2. En Zabbix: **Administration › General › Modules › Scan directory**.
-3. Marca "Cabecera" y pulsa **Enable**.
+2. In Zabbix: **Administration › General › Modules › Scan directory**.
+3. Select **Header** and click **Enable**.
 
-## Usar
+## Use
 
-En un dashboard: **Edit dashboard › Add widget › Type: Cabecera**. Se crea de lado a lado (72 columnas) y
-2 filas de alto; puedes cambiar el tamaño arrastrando la esquina.
+On a dashboard: **Edit dashboard › Add widget › Type: Header**. It is created full width (72 columns)
+and 2 rows high; you can resize it by dragging the corner.
 
-| Campo | Qué hace |
+| Field | What it does |
 |---|---|
-| Título | Texto principal (obligatorio) |
-| Subtítulo | Segunda línea, más pequeña |
-| URL del logotipo | Imagen a la izquierda del título (`https://…` o una ruta del propio Zabbix, p. ej. `imgs/logo.png`) |
-| Alineación | Izquierda, centro o derecha |
-| Tamaño del título (px) | De 10 a 96, por defecto 28 |
-| Título en negrita | Activado por defecto |
-| Color de fondo / Color del texto | Vacío = colores del tema de Zabbix |
+| Title | Main text (required) |
+| Subtitle | Second, smaller line |
+| Logo URL | Image to the left of the title (`https://…` or a path inside Zabbix, e.g. `imgs/logo.png`) |
+| Alignment | Left, center or right |
+| Title size (px) | From 10 to 96, 28 by default |
+| Bold title | On by default |
+| Background color / Text color | Empty = Zabbix theme colors |
 
-Consejo: en el formulario del widget desmarca **Show header** para que no aparezca la barra con el nombre del widget encima de la cabecera.
+Tip: in the widget form, uncheck **Show header** so the bar with the widget name doesn't appear above the header.
 
-## Archivos
+## Changes
 
-| Archivo | Qué es |
+- **1.1.0**: the widget and its form follow the user's language (Spanish or English).
+- **1.0.0**: first version.
+
+## Files
+
+| File | What it is |
 |---|---|
-| `manifest.json` | Datos del widget, tamaño por defecto y archivos JS/CSS |
-| `Widget.php` | Clase del widget y constantes de alineación |
-| `includes/WidgetForm.php` | Campos del formulario y validación del logotipo |
-| `actions/WidgetView.php` | Pasa la configuración a la vista |
-| `views/widget.edit.php`, `views/widget.edit.js.php` | Formulario de edición y selectores de color |
-| `views/widget.view.php` | Arma la cabecera |
-| `assets/js/class.widget.js` | Quita el relleno para que el color de fondo cubra todo el widget |
-| `assets/css/widget.css` | Estilos de la cabecera |
+| `manifest.json` | Widget data, default size and JS/CSS files |
+| `Widget.php` | Widget class, alignment constants and language |
+| `includes/WidgetForm.php` | Form fields and logo validation |
+| `actions/WidgetView.php` | Passes the configuration to the view |
+| `views/widget.edit.php`, `views/widget.edit.js.php` | Edit form and color pickers |
+| `views/widget.view.php` | Builds the header |
+| `assets/js/class.widget.js` | Removes the padding so the background color covers the whole widget |
+| `assets/css/widget.css` | Header styles |

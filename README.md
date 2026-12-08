@@ -1,37 +1,44 @@
 # zabbix-widgets
 
-Módulos y widgets de frontend para **Zabbix 7.0 LTS**, libres para usar y adaptar.
+**English** | [Español](README.es.md)
 
-| Carpeta | Tipo | Qué hace |
+![Zabbix 7.0 LTS](https://img.shields.io/badge/Zabbix-7.0%20LTS-d40000)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+![Languages: EN / ES](https://img.shields.io/badge/UI-English%20%7C%20Espa%C3%B1ol-informational)
+
+Frontend modules and dashboard widgets for **Zabbix 7.0 LTS**, free to use and adapt.
+
+| Folder | Type | What it does |
 |---|---|---|
-| [`gs_panel`](gs_panel/) | Módulo (página) | Página **Monitoring › Teléfonos** con el estado de teléfonos IP Grandstream: disponible, DND, registro SIP y problemas. Incluye el template de Zabbix que lo alimenta |
-| [`html_widget`](html_widget/) | Widget de dashboard | Muestra contenido HTML propio dentro de un dashboard |
-| [`header_widget`](header_widget/) | Widget de dashboard | Cabecera con título, subtítulo y logotipo, sin escribir código |
-| [`status_light`](status_light/) | Widget de dashboard | Semáforo UP/DOWN para cualquier ítem: colores, textos y tamaño configurables |
-| [`shortcut_widget`](shortcut_widget/) | Widget de dashboard | Acceso directo con icono o logo y enlace opcional (otro dashboard, una página de Zabbix o una URL). Sin enlace sirve para poner un logo |
-| [`graphs_menu`](graphs_menu/) | Módulo (menú) | Agrega **Monitoring › Graphs** debajo de Hosts, para abrir las gráficas a un clic |
+| [`gs_panel`](gs_panel/) | Module (page) | **Monitoring › Phones** page with the status of Grandstream IP phones: availability, DND, SIP registration and problems. Includes the Zabbix template that feeds it |
+| [`html_widget`](html_widget/) | Dashboard widget | Shows your own HTML content on a dashboard |
+| [`header_widget`](header_widget/) | Dashboard widget | Header with title, subtitle and logo, no code needed |
+| [`status_light`](status_light/) | Dashboard widget | UP/DOWN traffic light for any item: configurable colors, texts and size |
+| [`shortcut_widget`](shortcut_widget/) | Dashboard widget | Shortcut card with an icon or logo and an optional link (another dashboard, a Zabbix page or a URL). Without a link it works as a logo |
+| [`graphs_menu`](graphs_menu/) | Module (menu) | Adds **Monitoring › Graphs** below Hosts, to open graphs in one click |
 
-Cada carpeta tiene su propio README con requisitos, instalación y ajustes.
+Each folder has its own README (in English and Spanish) with requirements, installation and settings.
 
-## Instalación general
+## Language
 
-1. Copia la carpeta del módulo a la carpeta de módulos del frontend. En los paquetes oficiales es
+Every module follows each Zabbix user's language (**User settings › Profile › Language**): Spanish if
+the user has Spanish, English for any other language. The module names in
+**Administration › General › Modules** are in English, because Zabbix reads them from `manifest.json`
+and they can't be translated.
+
+## General installation
+
+1. Copy the module folder to the frontend modules folder. In the official packages it is
    `/usr/share/zabbix/modules/`.
-2. En Zabbix: **Administration › General › Modules › Scan directory**.
-3. Marca el módulo y pulsa **Enable**.
+2. In Zabbix: **Administration › General › Modules › Scan directory**.
+3. Select the module and click **Enable**.
 
-Los widgets aparecen después en la lista de tipos al agregar un widget a un dashboard.
+The widgets then show up in the type list when you add a widget to a dashboard.
 
-## Compatibilidad
+## Compatibility
 
-Hechos para Zabbix 7.0 (`manifest_version` 2.0). No funcionan en Zabbix 6.0. Otras versiones no están probadas.
+Built for Zabbix 7.0 (`manifest_version` 2.0). They don't work on Zabbix 6.0. Other versions are not tested.
 
-## Licencia
+## License
 
-MIT, ver [LICENSE](LICENSE).
-
----
-
-**English:** frontend modules and dashboard widgets for Zabbix 7.0 LTS. Each folder has its own README
-(in Spanish). Install by copying the folder to `/usr/share/zabbix/modules/`, then
-*Administration › General › Modules › Scan directory* and *Enable*. MIT licensed.
+MIT, see [LICENSE](LICENSE).

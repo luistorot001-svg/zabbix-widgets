@@ -6,6 +6,8 @@
  * @var array $data
  */
 
+use Modules\HeaderWidget\Widget;
+
 (new CWidgetFormView($data))
 	->addField(
 		new CWidgetFieldTextBoxView($data['fields']['title'])
@@ -14,7 +16,7 @@
 		new CWidgetFieldTextBoxView($data['fields']['subtitle'])
 	)
 	->addField(
-		(new CWidgetFieldTextBoxView($data['fields']['logo_url']))->setPlaceholder('https://… o imgs/logo.png')
+		(new CWidgetFieldTextBoxView($data['fields']['logo_url']))->setPlaceholder(Widget::t('https://… o imgs/logo.png', 'https://… or imgs/logo.png'))
 	)
 	->addField(
 		new CWidgetFieldRadioButtonListView($data['fields']['align'])
