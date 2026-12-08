@@ -1,0 +1,106 @@
+/* Widget Estado por grupo */
+.gst {
+	--gst-min: 180px;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(var(--gst-min), 1fr));
+	grid-auto-rows: minmax(72px, 1fr);
+	gap: 6px;
+	height: 100%;
+	box-sizing: border-box;
+	padding: 6px;
+}
+
+.gst-tile {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	min-width: 0;
+	padding: 8px 12px;
+	border-radius: 4px;
+	box-sizing: border-box;
+	overflow: hidden;
+	container-type: inline-size;
+	line-height: 1.2;
+	text-decoration: none !important;
+}
+
+.gst-tile:hover {
+	filter: brightness(1.08);
+}
+
+/* Fondo de color: texto blanco con degradado suave. */
+.gst-fill .gst-tile {
+	background-color: var(--gst-color);
+	background-image: linear-gradient(120deg, rgba(0, 0, 0, .12), rgba(255, 255, 255, .18));
+	color: #ffffff !important;
+}
+
+/* Borde de color: fondo del tema y una franja a la izquierda. */
+.gst-border .gst-tile {
+	border: 1px solid rgba(128, 128, 128, .35);
+	border-left: 6px solid var(--gst-color);
+	color: inherit !important;
+}
+
+.gst-border .gst-state {
+	color: var(--gst-color);
+}
+
+.gst-name {
+	font-size: max(12px, min(9cqw, 18px));
+	font-weight: bold;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.gst-state {
+	margin-top: 2px;
+	font-size: max(11px, min(7cqw, 14px));
+	opacity: .95;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.gst-details {
+	margin-top: 4px;
+	font-size: 11px;
+}
+
+.gst-counts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 3px 4px;
+}
+
+.gst-chip {
+	padding: 0 5px;
+	border-radius: 8px;
+	white-space: nowrap;
+	background: rgba(0, 0, 0, .22);
+}
+
+.gst-border .gst-chip {
+	background: transparent;
+	border: 1px solid var(--gst-chip);
+}
+
+.gst-count {
+	font-weight: bold;
+}
+
+.gst-hosts {
+	margin-top: 3px;
+	opacity: .85;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.gst-note {
+	padding: 0 6px 4px;
+	font-size: 11px;
+	opacity: .7;
+}

@@ -16,6 +16,7 @@ Frontend modules and dashboard widgets for **Zabbix 7.0 LTS**, free to use and a
 | [`status_light`](status_light/) | Dashboard widget | UP/DOWN traffic light for any item: configurable colors, texts and size |
 | [`kpi_card`](kpi_card/) | Dashboard widget | KPI card: big value with a sparkline for the period, % change and threshold colors |
 | [`state_timeline`](state_timeline/) | Dashboard widget | State timeline: one UP / DOWN / no data bar per item for the period, with availability % |
+| [`group_status`](group_status/) | Dashboard widget | Group status: one tile per host group or host, colored by its worst active problem, with counts and hosts OK |
 | [`shortcut_widget`](shortcut_widget/) | Dashboard widget | Shortcut card with an icon or logo and an optional link (another dashboard, a Zabbix page or a URL). Without a link it works as a logo |
 | [`graphs_menu`](graphs_menu/) | Module (menu) | Adds **Monitoring › Graphs** below Hosts, to open graphs in one click |
 
