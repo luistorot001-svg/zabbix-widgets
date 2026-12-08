@@ -44,13 +44,13 @@
 
     <div class="tabla" id="vista-lista">
       <div class="cols" role="group" aria-label="Filtros de la lista">
-        <label class="filtro"><span>Extensión</span><input type="search" id="f-ext" placeholder="Ej. 10" autocomplete="off" inputmode="numeric"></label>
-        <label class="filtro"><span>Teléfono</span><input type="search" id="f-buscar" placeholder="Nombre" autocomplete="off"></label>
-        <label class="filtro"><span>Modelo</span><select id="f-modelo"></select></label>
-        <label class="filtro"><span>Disponible</span><select id="f-disp"></select></label>
-        <label class="filtro"><span>DND</span><select id="f-dnd"></select></label>
-        <label class="filtro"><span>Registrado</span><select id="f-reg"></select></label>
-        <div class="filtro"><select id="f-varcol" class="sel-col" aria-label="Dato que muestra esta columna"></select><select id="f-var" aria-label="Filtro de la columna"></select><input type="search" id="f-vartxt" aria-label="Filtro de la columna" autocomplete="off" hidden></div>
+        <div class="filtro"><button type="button" class="orden" data-orden="ext" title="Ordenar por esta columna">Extensión</button><input type="search" id="f-ext" placeholder="Ej. 10" autocomplete="off" inputmode="numeric" aria-label="Extensión"></div>
+        <div class="filtro"><button type="button" class="orden" data-orden="nombre" title="Ordenar por esta columna">Teléfono</button><input type="search" id="f-buscar" placeholder="Nombre" autocomplete="off" aria-label="Teléfono"></div>
+        <div class="filtro"><button type="button" class="orden" data-orden="modelo" title="Ordenar por esta columna">Modelo</button><select id="f-modelo" aria-label="Modelo"></select></div>
+        <div class="filtro"><button type="button" class="orden" data-orden="disp" title="Ordenar por esta columna">Disponible</button><select id="f-disp" aria-label="Disponible"></select></div>
+        <div class="filtro"><button type="button" class="orden" data-orden="dnd" title="Ordenar por esta columna">DND</button><select id="f-dnd" aria-label="DND"></select></div>
+        <div class="filtro"><button type="button" class="orden" data-orden="reg" title="Ordenar por esta columna">Registrado</button><select id="f-reg" aria-label="Registrado"></select></div>
+        <div class="filtro"><span class="cab-var"><select id="f-varcol" class="sel-col" aria-label="Dato que muestra esta columna"></select><button type="button" class="orden orden-solo" data-orden="var" title="Ordenar por esta columna" aria-label="Ordenar por esta columna"></button></span><select id="f-var" aria-label="Filtro de la columna"></select><input type="search" id="f-vartxt" aria-label="Filtro de la columna" autocomplete="off" hidden></div>
         <span></span>
       </div>
       <ul class="lista" id="lista"></ul>
