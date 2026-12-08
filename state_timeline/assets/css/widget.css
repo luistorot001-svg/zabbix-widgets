@@ -1,0 +1,106 @@
+/* Widget Línea de tiempo de estados */
+.stl {
+	--stl-up: #1e9e4a;
+	--stl-down: #d32f2f;
+	--stl-other: #f0a30a;
+	--stl-nodata: #9aa5ad;
+	--stl-row-height: 22px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 4px 10px 6px;
+}
+
+.stl-row {
+	display: grid;
+	grid-template-columns: minmax(80px, 22%) 1fr;
+	align-items: center;
+	gap: 10px;
+}
+
+.stl.stl-with-percent .stl-row {
+	grid-template-columns: minmax(80px, 22%) 1fr 64px;
+}
+
+.stl-label {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: inherit !important;
+	text-decoration: none !important;
+}
+
+a.stl-label:hover {
+	text-decoration: underline !important;
+}
+
+.stl-bar {
+	position: relative;
+	height: var(--stl-row-height);
+	border-radius: 3px;
+	overflow: hidden;
+	background: var(--stl-nodata);
+}
+
+.stl-seg {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	min-width: 1px;
+}
+
+.stl-seg:hover {
+	filter: brightness(1.15);
+}
+
+.stl-up {
+	background: var(--stl-up);
+}
+
+.stl-down {
+	background: var(--stl-down);
+}
+
+.stl-other {
+	background: var(--stl-other);
+}
+
+.stl-nodata {
+	background: var(--stl-nodata);
+	background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, .18) 0 4px, transparent 4px 8px);
+}
+
+.stl-percent {
+	text-align: right;
+	font-weight: bold;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* Eje de tiempo */
+.stl-axis {
+	margin-top: -2px;
+}
+
+.stl-axis-ticks {
+	position: relative;
+	height: 14px;
+	font-size: 11px;
+	opacity: .7;
+}
+
+.stl-tick {
+	position: absolute;
+	top: 0;
+	transform: translateX(-50%);
+	white-space: nowrap;
+}
+
+.stl-tick::before {
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: -4px;
+	height: 3px;
+	border-left: 1px solid currentColor;
+}
