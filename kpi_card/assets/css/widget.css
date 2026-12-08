@@ -1,0 +1,133 @@
+/* Widget Tarjeta KPI */
+.kpi {
+	--kpi-value-size: 30;
+	--kpi-spark: #2e86de;
+	--kpi-good: #1e9e4a;
+	--kpi-bad: #d32f2f;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	box-sizing: border-box;
+	overflow: hidden;
+	container-type: size;
+	color: inherit !important;
+	text-decoration: none !important;
+}
+
+.kpi-main {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	flex: 1 1 auto;
+	min-height: 0;
+	padding: 6px 12px 4px;
+	line-height: 1.15;
+}
+
+.kpi-label {
+	font-size: max(11px, min(9cqh, 5.5cqw));
+	opacity: .8;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.kpi-value {
+	font-size: max(14px, min(calc(var(--kpi-value-size) * 1cqh), calc(var(--kpi-value-size) * .5cqw)));
+	font-weight: bold;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-variant-numeric: tabular-nums;
+}
+
+.kpi-value.kpi-nodata {
+	opacity: .5;
+}
+
+.kpi-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 10px;
+	margin-top: 2px;
+	font-size: max(11px, min(8cqh, 4.5cqw));
+	white-space: nowrap;
+}
+
+.kpi-dim {
+	opacity: .7;
+}
+
+.kpi-change {
+	font-weight: bold;
+}
+
+.kpi-change .kpi-dim {
+	font-weight: normal;
+}
+
+.kpi-good {
+	color: var(--kpi-good);
+}
+
+.kpi-bad {
+	color: var(--kpi-bad);
+}
+
+/* Mini gráfica pegada al borde inferior, a lo ancho. */
+.kpi-spark-box {
+	flex: 0 0 30%;
+	min-height: 18px;
+}
+
+.kpi-spark {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.kpi-spark-line {
+	fill: none;
+	stroke: var(--kpi-spark);
+	stroke-width: 2px;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+
+.kpi-spark-area {
+	fill: var(--kpi-spark);
+	fill-opacity: .18;
+	stroke: none;
+}
+
+/* Umbral pintando solo el número. */
+.kpi.kpi-colored .kpi-value {
+	color: var(--kpi-color);
+}
+
+/* Umbral pintando el fondo: texto y gráfica en blanco. */
+.kpi.kpi-bg {
+	--kpi-spark: #ffffff;
+	--kpi-good: #ffffff;
+	--kpi-bad: #ffffff;
+	background-color: var(--kpi-color);
+	background-image: linear-gradient(110deg, rgba(0, 0, 0, .10), rgba(255, 255, 255, .12));
+	color: #ffffff !important;
+}
+
+.kpi.kpi-bg .kpi-spark-line {
+	stroke: #ffffff;
+}
+
+.kpi.kpi-bg .kpi-spark-area {
+	fill: #ffffff;
+	fill-opacity: .25;
+}
+
+/* Dato viejo (más antiguo que "Sin datos después de"). */
+.kpi.kpi-stale .kpi-value {
+	opacity: .45;
+}
