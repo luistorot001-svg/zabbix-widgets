@@ -113,6 +113,17 @@ class WidgetForm extends CWidgetForm {
 					->setDefault(30)
 			)
 			->addField(
+				(new CWidgetFieldCheckBox('units_small', Widget::t('Unidades más pequeñas', 'Smaller units')))
+					->setDefault(1)
+			)
+			->addField(
+				new CWidgetFieldColor('bg_color', Widget::t('Color de fondo', 'Background color'))
+			)
+			->addField(
+				(new CWidgetFieldCheckBox('bg_gradient', Widget::t('Fondo con degradado', 'Gradient background')))
+					->setDefault(1)
+			)
+			->addField(
 				(new CWidgetFieldRadioButtonList('rise', Widget::t('Si el valor sube es', 'When the value rises it is'), [
 					Widget::RISE_GOOD => Widget::t('Bueno', 'Good'),
 					Widget::RISE_BAD => Widget::t('Malo', 'Bad'),

@@ -19,9 +19,20 @@ else {
 		->addStyle('--kpi-value-size: '.$c['value_size'].';')
 		->addStyle('--kpi-spark: #'.($c['spark_color'] !== '' ? $c['spark_color'] : '2E86DE').';');
 
-	if ($c['color'] !== null) {
+	// Fondo: el color del umbral (si pinta el fondo) gana sobre el color de fondo fijo.
+	$threshold_on_bg = $c['color'] !== null && $c['color_target'] == Widget::COLOR_BACKGROUND;
+	$bg = $threshold_on_bg ? $c['color'] : ($c['bg_color'] !== '' ? $c['bg_color'] : null);
+
+	if ($bg !== null) {
 		$body
-			->addClass($c['color_target'] == Widget::COLOR_BACKGROUND ? 'kpi-bg' : 'kpi-colored')
+			->addClass('kpi-bg')
+			->addClass($c['bg_gradient'] ? null : 'kpi-flat')
+			->addStyle('--kpi-bg: #'.$bg.';');
+	}
+
+	if ($c['color'] !== null && !$threshold_on_bg) {
+		$body
+			->addClass('kpi-colored')
 			->addStyle('--kpi-color: #'.$c['color'].';');
 	}
 
@@ -36,7 +47,13 @@ else {
 	}
 
 	$main->addItem(
-		(new CDiv($c['value'] !== null ? $c['value'] : $c['nodata_text']))
+		(new CDiv($c['value'] === null
+			? $c['nodata_text']
+			: ($c['units_small'] && $c['value']['units'] !== ''
+				? [$c['value']['number'], (new CSpan(' '.$c['value']['units']))->addClass('kpi-units')]
+				: $c['value']['number'].($c['value']['units'] !== '' ? ' '.$c['value']['units'] : '')
+			)
+		))
 			->addClass('kpi-value')
 			->addClass($c['value'] === null ? 'kpi-nodata' : null)
 	);
