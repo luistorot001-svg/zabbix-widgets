@@ -1,0 +1,33 @@
+{
+	"manifest_version": 2.0,
+	"id": "kpi_card",
+	"type": "widget",
+	"name": "Tarjeta KPI",
+	"namespace": "KpiCard",
+	"version": "1.0.0",
+	"author": "luistorot001-svg",
+	"url": "https://github.com/luistorot001-svg/zabbix-widgets",
+	"description": "Valor grande de un ítem numérico con mini gráfica del periodo, cambio en % y colores por umbral.",
+	"widget": {
+		"js_class": "CWidgetKpiCard",
+		"size": {
+			"width": 12,
+			"height": 4
+		},
+		"in": {
+			"itemid": {
+				"type": "_itemid",
+				"required": true
+			}
+		}
+	},
+	"actions": {
+		"widget.kpi_card.view": {
+			"class": "WidgetView"
+		}
+	},
+	"assets": {
+		"js": ["class.widget.js"],
+		"css": ["widget.css"]
+	}
+}
