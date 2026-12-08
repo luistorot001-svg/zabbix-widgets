@@ -1,78 +1,84 @@
-# Cambios
+# Changelog
+
+**English** | [Español](CHANGELOG.es.md)
+
+## 2.4.1
+- The module name and description in `manifest.json` are now in English
+  (**Grandstream phone panel**). This is what shows in *Administration › General › Modules*; the
+  panel still follows each user's language as before.
+- README and CHANGELOG in English (`README.md`, `CHANGELOG.md`) and Spanish (`README.es.md`, `CHANGELOG.es.md`).
 
 ## 2.4.0
-- Clic en el título de una columna de la lista (Extensión, Teléfono, Modelo, Disponible, DND,
-  Registrado o la columna variable) para ordenar por ella de menor a mayor o de la A a la Z; otro
-  clic invierte el orden. Una flecha junto al título indica la columna y el sentido. Los teléfonos
-  sin dato en esa columna van siempre al final. En la columna variable, Problemas se ordena por
-  severidad, y Latencia y Pérdida por su valor numérico. Cada navegador recuerda el orden elegido.
-  Mientras no se elige una columna se usa el orden de siempre (primero los que tienen fallas).
+- Click a list column title (Extension, Phone, Model, Available, DND, Registered or the variable
+  column) to sort by it ascending or A to Z; another click reverses the order. An arrow next to the
+  title shows the column and direction. Phones with no data in that column always go last. In the
+  variable column, Problems is sorted by severity, and Latency and Loss by their numeric value.
+  Each browser remembers the chosen order. Until a column is chosen, the usual order is used
+  (phones with faults first).
 
 ## 2.3.1
-- Corrige que un usuario que no es Super admin veía "Tu usuario no ve el template..." y 0
-  teléfonos aunque tuviera permiso sobre los grupos de hosts de los teléfonos. En Zabbix 7.0
-  `template.get` solo devuelve templates de grupos de templates con permiso, así que el panel ya
-  no lo usa: lee solo el ID del template y pide los teléfonos con `host.get`, que sigue aplicando
-  los permisos del usuario. Ya no hace falta dar permiso sobre grupos de templates.
+- Fixes a non-Super admin user getting a "can't see the template" error and 0 phones even with
+  permission on the phones' host groups. In Zabbix 7.0 `template.get` only returns templates from
+  template groups the user has permission on, so the panel no longer uses it: it reads only the
+  template ID and requests the phones with `host.get`, which still applies the user's permissions.
+  Permission on template groups is no longer needed.
 
 ## 2.3.0
-- Nuevo selector **Problemas desde** junto al grupo: elige la severidad mínima de los problemas que
-  se muestran (Todas, Información, Aviso, Media, Alta, Desastre). Los problemas por debajo no
-  cuentan en la tarjeta "Con problemas", en los colores de la cuadrícula, en la columna Problemas
-  ni en el detalle.
-- El grupo y la severidad elegidos se guardan en el perfil de Zabbix del usuario (nueva acción
-  `gs.panel.pref`, con token CSRF), así que se conservan al volver a la página, en cualquier
-  navegador o equipo.
-- Corrige que el grupo elegido volvía a "Todos" al abrir la página: el primer pintado, antes de
-  tener datos, borraba el grupo guardado.
+- New **Problems from** selector next to the group: picks the minimum severity of the problems
+  shown (All, Information, Warning, Average, High, Disaster). Problems below it don't count in the
+  "With problems" card, the grid colors, the Problems column or the details.
+- The chosen group and severity are saved in the user's Zabbix profile (new `gs.panel.pref` action,
+  with CSRF token), so they are kept when you come back to the page, on any browser or computer.
+- Fixes the chosen group going back to "All" when opening the page: the first render, before data
+  arrived, erased the saved group.
 
 ## 2.2.0
-- El panel sigue el idioma de cada usuario de Zabbix: en español si lo tiene en español y en
-  inglés con cualquier otro idioma. Aplica al menú (Teléfonos / Phones), al título de la página,
-  a todos los textos y fechas del panel y a los mensajes de error. El idioma se lee de
-  `CWebUser::getLang()` en PHP y del atributo `lang` de `<html>` en el navegador, que Zabbix 7.0
-  llena con ese mismo valor. Los nombres de severidad en inglés son los de Zabbix (Not classified,
-  Information, Warning, Average, High, Disaster).
-- Los nombres de hosts, cuentas, grupos y problemas se muestran tal como están en Zabbix.
-- Se quita "Encendido" de la columna variable y del detalle. El dato venía de `gs.snmp.uptime`,
-  que es el tiempo desde que arrancó el agente SNMP, no el teléfono. En GRP2613 y GXV34xx ese
-  agente se reinicia solo, y un teléfono con días encendido aparecía con minutos. El ítem se
-  sigue usando solo para la hora de la última lectura.
+- The panel follows each Zabbix user's language: Spanish if the user has Spanish and English for
+  any other language. It applies to the menu (Teléfonos / Phones), the page title, every text and
+  date in the panel and the error messages. The language is read from `CWebUser::getLang()` in PHP
+  and from the `lang` attribute of `<html>` in the browser, which Zabbix 7.0 fills with the same
+  value. The English severity names are Zabbix's own (Not classified, Information, Warning,
+  Average, High, Disaster).
+- Host, account, group and problem names are shown exactly as they are in Zabbix.
+- "Powered on" is removed from the variable column and the details. The data came from
+  `gs.snmp.uptime`, which is the time since the SNMP agent started, not the phone. On GRP2613 and
+  GXV34xx that agent restarts by itself, and a phone that had been on for days showed minutes. The
+  item is still used for the time of the last reading.
 
 ## 2.1.0
-- Colores según el tema de cada usuario: Blue, Dark, High-contrast light y High-contrast dark.
-  Se leen del atributo `theme` que Zabbix 7.0 pone en la etiqueta `<html>`, y los colores base
-  (fondo, superficie, líneas y texto) son los de cada tema de Zabbix. En alto contraste, las
-  píldoras llevan borde para no depender solo del color.
-- Tarjetas de resumen arriba: Teléfonos, Disponibles, Sin respuesta, Sin registro, Con DND,
-  Con problemas y En mantenimiento (solo si hay). Al hacer clic filtran la lista y la cuadrícula;
-  otro clic quita el filtro. "Teléfonos" limpia todos los filtros.
-- Vista **Cuadrícula**: una casilla por teléfono con su extensión y un color (verde, ámbar,
-  rojo o gris), ordenada por extensión. Al pasar el ratón muestra nombre y estado; al hacer clic
-  abre ese teléfono en la lista. Cada navegador recuerda la vista elegida.
-- La extensión ahora es su propia columna, con caja de búsqueda. "Teléfono" busca por nombre del
-  host (o su IP, si el host se llama así) y nombre de la cuenta.
-- Se quitó la columna IP. Ahora es una opción de la columna variable, con búsqueda por inicio
-  (por ejemplo `172.17.69.`).
-- Incluye 2.0.1: si el teléfono no da modelo o MAC por SNMP (GXV34xx), se usan los ítems
-  `gs.web.model` y `gs.web.mac` del template.
+- Colors follow each user's theme: Blue, Dark, High-contrast light and High-contrast dark. They are
+  read from the `theme` attribute Zabbix 7.0 sets on the `<html>` tag, and the base colors
+  (background, surface, lines and text) are those of each Zabbix theme. In high contrast, pills
+  have a border so they don't rely on color alone.
+- Summary cards at the top: Phones, Available, Not responding, Not registered, With DND,
+  With problems and In maintenance (only if any). Clicking filters the list and the grid; another
+  click removes the filter. "Phones" clears all filters.
+- **Grid** view: one tile per phone with its extension and a color (green, amber, red or gray),
+  sorted by extension. Hovering shows the name and status; clicking opens that phone in the list.
+  Each browser remembers the chosen view.
+- The extension is now its own column, with a search box. "Phone" searches by host name (or its IP,
+  if the host is named that way) and account name.
+- The IP column was removed. It is now an option of the variable column, with prefix search
+  (for example `172.17.69.`).
+- Includes 2.0.1: if the phone doesn't report model or MAC over SNMP (GXV34xx), the template's
+  `gs.web.model` and `gs.web.mac` items are used.
 
 ## 2.0.0
-- Adaptado a Zabbix 7.0: `manifest_version` 2.0, `Zabbix\Core\CModule`, página con `CHtmlPage`
-  y `disableCsrfValidation()` (reemplaza a `disableSIDValidation()`, que ya no existe en 7.0).
-- La consulta de hosts usa `selectHostGroups` (`selectGroups` está obsoleto en 7.0).
-- Se incluye el template `Grandstream IP Phone by HTTP` v1.7.2 en `template/`.
-- Primera versión pública.
+- Ported to Zabbix 7.0: `manifest_version` 2.0, `Zabbix\Core\CModule`, page with `CHtmlPage`
+  and `disableCsrfValidation()` (replaces `disableSIDValidation()`, which no longer exists in 7.0).
+- The host query uses `selectHostGroups` (`selectGroups` is deprecated in 7.0).
+- The `Grandstream IP Phone by HTTP` v1.7.2 template is included in `template/`.
+- First public release.
 
 ## 1.2.0 (Zabbix 6.0)
-- Columna final variable: Problemas, Latencia, Pérdida, Encendido, Firmware, Servidor SIP,
-  Extensiones, MAC, N.º de parte o API web. Cada navegador recuerda la elección.
-- Filtro por grupo de hosts (solo aparece si el usuario ve más de un grupo).
+- Variable last column: Problems, Latency, Loss, Powered on, Firmware, SIP server, Extensions, MAC,
+  Part number or Web API. Each browser remembers the choice.
+- Filter by host group (only shown if the user can see more than one group).
 
 ## 1.1.0 (Zabbix 6.0)
-- Etiqueta bajo el nombre solo cuando algo no es normal: en mantenimiento, última lectura vieja o sin lecturas.
-- Menú "Actualizar cada": 30 s, 1, 3, 5 y 10 min.
-- Columnas Modelo (filtro por menú) e IP (filtro por inicio).
+- Label under the name only when something is not normal: in maintenance, old last reading or no readings.
+- "Refresh every" menu: 30 s, 1, 3, 5 and 10 min.
+- Model (menu filter) and IP (prefix filter) columns.
 
 ## 1.0.0 (Zabbix 6.0)
-- Primera versión: página Monitoring > Teléfonos con estado por teléfono, filtros y detalle.
+- First version: Monitoring > Phones page with per-phone status, filters and details.

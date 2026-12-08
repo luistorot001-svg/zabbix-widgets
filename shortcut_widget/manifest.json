@@ -2,12 +2,12 @@
 	"manifest_version": 2.0,
 	"id": "shortcut_widget",
 	"type": "widget",
-	"name": "Acceso directo",
+	"name": "Shortcut",
 	"namespace": "ShortcutWidget",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"author": "luistorot001-svg",
 	"url": "https://github.com/luistorot001-svg/zabbix-widgets",
-	"description": "Tarjeta con icono o imagen (logo) y texto, con enlace opcional a otro dashboard, una página de Zabbix o una URL externa.",
+	"description": "Card with an icon or image (logo) and text, with an optional link to another dashboard, a Zabbix page or an external URL.",
 	"widget": {
 		"js_class": "CWidgetShortcut",
 		"size": {

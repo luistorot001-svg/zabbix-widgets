@@ -4,10 +4,10 @@
 	"type": "widget",
 	"name": "HTML",
 	"namespace": "HtmlWidget",
-	"version": "3.0.0",
+	"version": "3.1.0",
 	"author": "luistorot001-svg",
 	"url": "https://github.com/luistorot001-svg/zabbix-widgets",
-	"description": "Muestra contenido HTML propio en un dashboard, con color de fondo opcional.",
+	"description": "Shows your own HTML content on a dashboard, with an optional background color.",
 	"widget": {
 		"size": {
 			"width": 24,

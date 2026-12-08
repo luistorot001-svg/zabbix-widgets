@@ -2,12 +2,12 @@
 	"manifest_version": 2.0,
 	"id": "graphs_menu",
 	"type": "module",
-	"name": "Acceso directo a Graphs",
+	"name": "Graphs menu shortcut",
 	"namespace": "GraphsMenu",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"author": "luistorot001-svg",
 	"url": "https://github.com/luistorot001-svg/zabbix-widgets",
-	"description": "Agrega \"Graphs\" al menú Monitoring, debajo de Hosts, para abrir las gráficas sin pasar por la lista de hosts.",
+	"description": "Adds \"Graphs\" to the Monitoring menu, below Hosts, to open graphs without going through the host list.",
 	"actions": {},
 	"config": {}
 }

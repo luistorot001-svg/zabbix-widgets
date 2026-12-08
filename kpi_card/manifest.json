@@ -2,12 +2,12 @@
 	"manifest_version": 2.0,
 	"id": "kpi_card",
 	"type": "widget",
-	"name": "Tarjeta KPI",
+	"name": "KPI card",
 	"namespace": "KpiCard",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"author": "luistorot001-svg",
 	"url": "https://github.com/luistorot001-svg/zabbix-widgets",
-	"description": "Valor grande de un ítem numérico con mini gráfica del periodo, cambio en % y colores por umbral.",
+	"description": "Big value of a numeric item with a sparkline for the period, % change and threshold colors.",
 	"widget": {
 		"js_class": "CWidgetKpiCard",
 		"size": {

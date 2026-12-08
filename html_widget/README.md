@@ -1,50 +1,59 @@
-# Widget HTML
+# HTML widget
 
-Widget de dashboard para **Zabbix 7.0** que muestra el HTML que escribas: títulos, avisos,
-enlaces, logotipos o cualquier bloque de texto con formato.
+**English** | [Español](README.es.md)
 
-Hecho para Zabbix 7.0 y revisado contra el código fuente de esa versión.
+Dashboard widget for **Zabbix 7.0** that shows the HTML you write: titles, notices, links, logos or
+any formatted block of text.
 
-## Instalar
+Built for Zabbix 7.0 and checked against the source code of that version.
 
-1. Copia la carpeta `html_widget` a `/usr/share/zabbix/modules/`:
+The form follows each Zabbix user's language: Spanish if the user has Spanish and English for any
+other language.
+
+## Install
+
+1. Copy the `html_widget` folder to `/usr/share/zabbix/modules/`:
    ```
    cp -r html_widget /usr/share/zabbix/modules/
    ```
-2. En Zabbix: **Administration › General › Modules › Scan directory**.
-3. Marca "HTML" y pulsa **Enable**.
+2. In Zabbix: **Administration › General › Modules › Scan directory**.
+3. Select "HTML" and click **Enable**.
 
-## Usar
+## Use
 
-En un dashboard: **Edit dashboard › Add widget › Type: HTML** y escribe el contenido en
-**Contenido HTML**. Opcionalmente elige un **Color de fondo** para todo el widget. Ejemplo:
+On a dashboard: **Edit dashboard › Add widget › Type: HTML** and write the content in **HTML content**.
+Optionally pick a **Background color** for the whole widget. Example:
 
 ```html
 <div style="text-align:center;padding:12px">
-  <h2 style="margin:0">Centro de monitoreo</h2>
-  <p style="margin:4px 0 0">Guardia: ext. 100</p>
+  <h2 style="margin:0">Monitoring center</h2>
+  <p style="margin:4px 0 0">On call: ext. 100</p>
 </div>
 ```
 
-## Límites
+## Limits
 
-- Hasta **2048 caracteres** por widget: es el tamaño del campo donde Zabbix 7.0 guarda los valores
-  de los widgets (`widget_field.value_str`).
-- Pensado para HTML y CSS. No está probado con JavaScript.
+- Up to **2048 characters** per widget: that is the size of the field where Zabbix 7.0 stores
+  widget values (`widget_field.value_str`).
+- Meant for HTML and CSS. Not tested with JavaScript.
 
-## Seguridad
+## Security
 
-El contenido se muestra **tal cual, sin filtrar**. Cualquiera que pueda editar el dashboard puede
-insertar HTML que verán todos los que lo abran. Úsalo en dashboards que solo editen personas de confianza.
+The content is shown **as is, without filtering**. Anyone who can edit the dashboard can insert
+HTML that everyone who opens it will see. Use it on dashboards that only trusted people edit.
 
-## Archivos
+## Changes
 
-| Archivo | Qué es |
+- **3.1.0**: the form follows the user's language (Spanish or English); module description in English.
+
+## Files
+
+| File | What it is |
 |---|---|
-| `manifest.json` | Datos del widget |
-| `Widget.php` | Clase del widget (nombre por defecto) |
-| `includes/WidgetForm.php` | Campos "Contenido HTML" y "Color de fondo" |
-| `actions/WidgetView.php` | Pasa el contenido a la vista |
-| `views/widget.edit.php`, `views/widget.edit.js.php` | Formulario de edición y selector de color |
-| `views/widget.view.php` | Muestra el contenido |
-| `assets/css/widget.css` | Hace que el contenido ocupe todo el widget, con scroll si no cabe |
+| `manifest.json` | Widget data |
+| `Widget.php` | Widget class (default name and language) |
+| `includes/WidgetForm.php` | "HTML content" and "Background color" fields |
+| `actions/WidgetView.php` | Passes the content to the view |
+| `views/widget.edit.php`, `views/widget.edit.js.php` | Edit form and color picker |
+| `views/widget.view.php` | Shows the content |
+| `assets/css/widget.css` | Makes the content fill the whole widget, scrolling if it doesn't fit |
