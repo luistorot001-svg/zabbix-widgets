@@ -26,7 +26,12 @@ verde = UP, rojo = DOWN, ámbar = otro valor, gris rayado = sin datos. A la dere
 
 | Campo | Qué hace |
 |---|---|
-| Ítems | Uno o varios ítems, una fila cada uno, en el orden en que los eliges (máximo 50). Con **Especificar equipo** toma los ítems con las mismas claves en el equipo elegido. |
+| Ítems por | **Lista de ítems**: eliges cada ítem a mano. **Patrones de ítem**: busca los ítems por nombre, como el widget Honeycomb. |
+| Ítems *(lista)* | Uno o varios ítems, una fila cada uno, en el orden en que los eliges (máximo 50). Con **Especificar equipo** toma los ítems con las mismas claves en el equipo elegido. |
+| Grupos de equipos, Equipos, Etiquetas de equipo *(patrones)* | Filtros opcionales de los equipos donde buscar. Incluye subgrupos. Vacío = todos los equipos monitoreados. |
+| Patrones de ítem *(patrones)* | Nombres de ítem a buscar; `*` es comodín (`*ping*`, `Interface * status`). Solo `*` = todos los ítems. Las filas salen ordenadas por equipo y nombre; si coinciden más de 50, se muestran las primeras 50 con un aviso. |
+| Etiquetas de ítem *(patrones)* | Filtro opcional por etiquetas del ítem. |
+| Mostrar equipos en mantenimiento *(patrones)* | Apagado por defecto: deja fuera los equipos en mantenimiento. |
 | Periodo | 1 h, 3 h, 6 h, 12 h, 1 d, 3 d, 7 d, 14 d o 30 d. |
 | Valores UP | Lista separada por comas. Compara el valor y también su texto de mapeo (value map). Los números se comparan como número (`1` = `1.0`). |
 | Valores DOWN | Lista separada por comas. Vacío = todo lo que no sea UP es DOWN. Si la llenas, lo que no esté en ninguna lista sale como "otro valor". |

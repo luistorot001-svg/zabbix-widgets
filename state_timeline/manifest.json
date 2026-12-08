@@ -4,7 +4,7 @@
 	"type": "widget",
 	"name": "State timeline",
 	"namespace": "StateTimeline",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"author": "luistorot001-svg",
 	"url": "https://github.com/luistorot001-svg/zabbix-widgets",
 	"description": "One bar per item with the UP, DOWN and no data periods of the chosen time range, plus the availability %.",

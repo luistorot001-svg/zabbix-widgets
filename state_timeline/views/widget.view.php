@@ -68,6 +68,10 @@ else {
 			]))->addClass('stl-row stl-axis')
 		);
 	}
+
+	if ($t['truncated'] !== null) {
+		$body->addItem((new CDiv($t['truncated']))->addClass('stl-note'));
+	}
 }
 
 (new CWidgetView($data))

@@ -15,6 +15,10 @@ class Widget extends CWidget {
 	public const STATE_OTHER = 'other';
 	public const STATE_NODATA = 'nodata';
 
+	// De dónde salen los ítems.
+	public const SOURCE_LIST = 0;
+	public const SOURCE_PATTERNS = 1;
+
 	// Texto de cada fila.
 	public const LABEL_ITEM = 0;
 	public const LABEL_HOST_ITEM = 1;

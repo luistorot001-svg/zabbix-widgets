@@ -104,3 +104,8 @@ a.stl-label:hover {
 	height: 3px;
 	border-left: 1px solid currentColor;
 }
+
+.stl-note {
+	font-size: 11px;
+	opacity: .7;
+}
