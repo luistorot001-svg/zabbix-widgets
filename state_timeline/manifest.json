@@ -1,0 +1,27 @@
+{
+	"manifest_version": 2.0,
+	"id": "state_timeline",
+	"type": "widget",
+	"name": "State timeline",
+	"namespace": "StateTimeline",
+	"version": "1.0.0",
+	"author": "luistorot001-svg",
+	"url": "https://github.com/luistorot001-svg/zabbix-widgets",
+	"description": "One bar per item with the UP, DOWN and no data periods of the chosen time range, plus the availability %.",
+	"widget": {
+		"js_class": "CWidgetStateTimeline",
+		"size": {
+			"width": 36,
+			"height": 4
+		}
+	},
+	"actions": {
+		"widget.state_timeline.view": {
+			"class": "WidgetView"
+		}
+	},
+	"assets": {
+		"js": ["class.widget.js"],
+		"css": ["widget.css"]
+	}
+}

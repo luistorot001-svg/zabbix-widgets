@@ -11,6 +11,7 @@ Módulos y widgets de frontend para **Zabbix 7.0 LTS**, libres para usar y adapt
 | [`header_widget`](header_widget/README.es.md) | Widget de dashboard | Cabecera con título, subtítulo y logotipo, sin escribir código |
 | [`status_light`](status_light/README.es.md) | Widget de dashboard | Semáforo UP/DOWN para cualquier ítem: colores, textos y tamaño configurables |
 | [`kpi_card`](kpi_card/README.es.md) | Widget de dashboard | Tarjeta KPI: valor grande con mini gráfica del periodo, cambio en % y colores por umbral |
+| [`state_timeline`](state_timeline/README.es.md) | Widget de dashboard | Línea de tiempo de estados: barra UP/DOWN/sin datos por ítem en el periodo, con % de disponibilidad |
 | [`shortcut_widget`](shortcut_widget/README.es.md) | Widget de dashboard | Acceso directo con icono o logo y enlace opcional (otro dashboard, una página de Zabbix o una URL). Sin enlace sirve para poner un logo |
 | [`graphs_menu`](graphs_menu/README.es.md) | Módulo (menú) | Agrega **Monitoring › Graphs** debajo de Hosts, para abrir las gráficas a un clic |
 
