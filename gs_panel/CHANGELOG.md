@@ -1,5 +1,13 @@
 # Cambios
 
+## 2.4.0
+- Clic en el título de una columna de la lista (Extensión, Teléfono, Modelo, Disponible, DND,
+  Registrado o la columna variable) para ordenar por ella de menor a mayor o de la A a la Z; otro
+  clic invierte el orden. Una flecha junto al título indica la columna y el sentido. Los teléfonos
+  sin dato en esa columna van siempre al final. En la columna variable, Problemas se ordena por
+  severidad, y Latencia y Pérdida por su valor numérico. Cada navegador recuerda el orden elegido.
+  Mientras no se elige una columna se usa el orden de siempre (primero los que tienen fallas).
+
 ## 2.3.1
 - Corrige que un usuario que no es Super admin veía "Tu usuario no ve el template..." y 0
   teléfonos aunque tuviera permiso sobre los grupos de hosts de los teléfonos. En Zabbix 7.0

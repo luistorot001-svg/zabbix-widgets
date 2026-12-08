@@ -8,7 +8,8 @@ de los teléfonos IP Grandstream:
 - **Vista Lista**: una fila por teléfono con Extensión, Teléfono, Modelo, Disponible, DND,
   Registrado y una columna a elegir (problemas, IP, latencia, pérdida, firmware, servidor SIP,
   etc.). Cada columna tiene su filtro, y al hacer clic en una fila se abre el detalle (cuentas SIP,
-  problemas activos, red y equipo).
+  problemas activos, red y equipo). Clic en el título de una columna ordena la lista por ella (de
+  menor a mayor o A-Z); otro clic invierte el orden.
 - **Vista Cuadrícula**: una casilla por teléfono con su extensión y un color, pensada para una
   pantalla de monitoreo. Verde = disponible y registrado; ámbar = responde pero tiene un problema
   (Aviso o más grave) o una cuenta sin registro; rojo = no responde a ping; gris = sin dato o en

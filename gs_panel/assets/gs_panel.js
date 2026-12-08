@@ -37,7 +37,7 @@
     "Todos ({n})": "All ({n})", "Datos de Zabbix. Última lectura: {f}": "Zabbix data. Last reading: {f}",
     "No se pudo leer Zabbix: {e}. Recarga la página para volver a entrar.": "Could not read Zabbix: {e}. Reload the page to sign in again.",
     "No se pudo leer Zabbix: {e}. Se reintenta en un minuto; lo que ves es la última lectura.": "Could not read Zabbix: {e}. Retrying in a minute; you are seeing the last reading.",
-    "Extensión {e}, ": "Extension {e}, ",
+    "Extensión {e}, ": "Extension {e}, ", "Ordenar por esta columna": "Sort by this column",
     // 2.3.0
     "Problemas desde": "Problems from", "Todas": "All"
   };
@@ -121,6 +121,10 @@
   var VACIO = { ext: "", texto: "", modelo: "", disp: "", dnd: "", reg: "", var: "", rapido: "" };
   var filtro = Object.assign({}, VACIO);
   var filas = {}, timer = null, ultima = 0, abiertos = {};
+  // Orden de la lista (2.4.0): clic en el título de una columna = de menor a mayor / A-Z; otro clic = al revés.
+  // Sin columna elegida se usa el orden de siempre (los que tienen problemas primero). Cada navegador lo recuerda.
+  var ORDEN = { col: "", dir: 1 };
+  try { var go = JSON.parse(localStorage.getItem("gs_panel_orden") || "null"); if (go && typeof go.col === "string") ORDEN = { col: go.col, dir: go.dir === -1 ? -1 : 1 }; } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
   // pon, pildora y el traducen el texto si es una frase conocida; nombres, IPs y otros datos quedan igual
@@ -287,6 +291,47 @@
     pon(r["d-parte"], valor(p, "gs.inv.partnumber"));
   }
 
+  // Valor con el que se ordena cada columna. null = sin dato: siempre va al final, en ambos sentidos.
+  function numero(v) { return v === null || v === "" || isNaN(Number(v)) ? null : Number(v); }
+  function claveOrden(x, col) {
+    switch (col) {
+      case "ext": return x.ext === "" ? null : String(x.ext);
+      case "nombre": return x.p.nombre;
+      case "modelo": return x.v.modelo === "Sin dato" ? null : x.v.modelo;
+      case "disp": case "dnd": case "reg": return x.v[col] === "Sin dato" ? null : t(x.v[col]);
+      case "var":
+        if (VAR.id === "prob") return x.peor < 0 ? -1 : x.peor * 10000 + x.p.problemas.length;
+        if (VAR.id === "rtt") return numero(valor(x.p, "icmppingsec[,10,,,,avg]"));
+        if (VAR.id === "loss") return numero(valor(x.p, "icmppingloss[,10]"));
+        return x.var[0] === "—" ? null : String(x.var[0]);
+    }
+    return null;
+  }
+  function comparar(a, b) {
+    if (typeof a === "number" && typeof b === "number") return a - b;
+    return String(a).localeCompare(String(b), "es", { numeric: true, sensitivity: "base" });
+  }
+  function ordenar(docs) {
+    if (!ORDEN.col) {
+      docs.sort(function (a, b) { return b.rango - a.rango || String(a.ext).localeCompare(String(b.ext), "es", { numeric: true }) || a.p.nombre.localeCompare(b.p.nombre, "es"); });
+      return;
+    }
+    docs.forEach(function (x) { x.k = claveOrden(x, ORDEN.col); });
+    docs.sort(function (a, b) {
+      if (a.k === null || b.k === null) { if (a.k !== b.k) return a.k === null ? 1 : -1; }
+      else { var c = comparar(a.k, b.k); if (c) return c * ORDEN.dir; }
+      if (!a.ext !== !b.ext) return a.ext ? -1 : 1;
+      return String(a.ext).localeCompare(String(b.ext), "es", { numeric: true }) || a.p.nombre.localeCompare(b.p.nombre, "es");
+    });
+  }
+  var botonesOrden = Array.prototype.slice.call(document.querySelectorAll(".gsp .orden"));
+  function pintarOrden() {
+    botonesOrden.forEach(function (b) {
+      var activo = b.getAttribute("data-orden") === ORDEN.col;
+      if (activo) b.setAttribute("data-dir", ORDEN.dir === 1 ? "asc" : "desc"); else b.removeAttribute("data-dir");
+    });
+  }
+
   function enGrupo(x) { return !GRUPO || x.p.grupos.indexOf(GRUPO) >= 0; }
   function pasa(x) {
     if (!enGrupo(x)) return false;
@@ -379,7 +424,8 @@
     ultimos = docs;
     docs.forEach(function (x) { x.var = VAR.f(x); x.v.var = x.var[2]; });
     actualizarGrupos(docs);
-    docs.sort(function (a, b) { return b.rango - a.rango || String(a.ext).localeCompare(String(b.ext), "es", { numeric: true }) || a.p.nombre.localeCompare(b.p.nombre, "es"); });
+    ordenar(docs);
+    pintarOrden();
     var ul = $("lista"), vistos = {}, visibles = 0;
     docs.forEach(function (x) {
       vistos[x.id] = 1;
@@ -449,6 +495,14 @@
   $("f-ext").addEventListener("input", function (e) { filtro.ext = e.target.value; pintarTodo(ultimos); });
   $("f-buscar").addEventListener("input", function (e) { filtro.texto = e.target.value; pintarTodo(ultimos); });
   $("f-vartxt").addEventListener("input", function (e) { filtro.var = e.target.value; pintarTodo(ultimos); });
+  botonesOrden.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var col = b.getAttribute("data-orden");
+      ORDEN = ORDEN.col === col ? { col: col, dir: -ORDEN.dir } : { col: col, dir: 1 };
+      try { localStorage.setItem("gs_panel_orden", JSON.stringify(ORDEN)); } catch (e) {}
+      pintarTodo(ultimos);
+    });
+  });
   $("limpiar").addEventListener("click", function () { filtro = Object.assign({}, VACIO); limpiarCajas(); pintarTodo(ultimos); });
   tarjetas.forEach(function (b) {
     b.addEventListener("click", function () {
