@@ -8,7 +8,8 @@ zabbix_export:
       template: 'Grandstream IP Phone by HTTP'
       name: 'Grandstream IP Phone by HTTP'
       description: |
-        Grandstream (GXP16xx/17xx/21xx, GRP26xx, GXV34xx) consultado directo al teléfono, sin depender del conmutador. v1.8.7.
+        Grandstream (GXP16xx/17xx/21xx, GRP26xx, GXV34xx) consultado directo al teléfono, sin depender del conmutador. v1.8.8.
+        v1.8.8: "volumen de llamada al máximo" se cierra solo si el volumen deja de llegar 2 días (avisos viejos en GRP/GXP que nunca se cerraban).
         v1.8.7: la detección de familia prueba primero https:443 (GRP/GXV) y después http:80 (GXP); en GRP el puerto 80 a veces se queda sin contestar y consumía todo el timeout.
         v1.8.6: "la API no entrega datos" solo tras 2 consultas fallidas seguidas (todo dentro del template, sin acciones); timeout 60 s y un reintento interno ante errores de conexión.
         v1.8.4: ping caído tras 5 minutos sin respuesta (antes 3 lecturas); "sin datos de la API" baja de Average a Warning.
@@ -1224,10 +1225,10 @@ zabbix_export:
               value: audio
           triggers:
             - uuid: 1b64c3f14fcb47cb8276674704a48583
-              expression: 'last(/Grandstream IP Phone by HTTP/gs.volume.call)>={$GS.VOLUME.CALL.MAX}'
+              expression: 'last(/Grandstream IP Phone by HTTP/gs.volume.call)>={$GS.VOLUME.CALL.MAX} and nodata(/Grandstream IP Phone by HTTP/gs.volume.call,2d)=0'
               name: 'Grandstream {HOST.NAME}: volumen de llamada al máximo ({ITEM.LASTVALUE})'
               priority: INFO
-              description: 'Puede indicar que el usuario oye bajo (revisar calidad de audio) o provocar eco del lado remoto.'
+              description: 'Puede indicar que el usuario oye bajo (revisar calidad de audio) o provocar eco del lado remoto. Solo GXV34xx: si el item deja de recibir datos 2 días (por ejemplo, la IP ahora es un GRP o GXP), el aviso se cierra solo.'
               dependencies:
                 - name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
                   expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],5m)=0'
