@@ -14,6 +14,7 @@ Frontend modules and dashboard widgets for **Zabbix 7.0 LTS**, free to use and a
 | [`html_widget`](html_widget/) | Dashboard widget | Shows your own HTML content on a dashboard |
 | [`header_widget`](header_widget/) | Dashboard widget | Header with title, subtitle and logo, no code needed |
 | [`status_light`](status_light/) | Dashboard widget | UP/DOWN traffic light for any item: configurable colors, texts and size |
+| [`kpi_card`](kpi_card/) | Dashboard widget | KPI card: big value with a sparkline for the period, % change and threshold colors |
 | [`shortcut_widget`](shortcut_widget/) | Dashboard widget | Shortcut card with an icon or logo and an optional link (another dashboard, a Zabbix page or a URL). Without a link it works as a logo |
 | [`graphs_menu`](graphs_menu/) | Module (menu) | Adds **Monitoring › Graphs** below Hosts, to open graphs in one click |
 
