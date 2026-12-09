@@ -35,7 +35,7 @@ The item, trigger and macro descriptions inside the template are in Spanish.
 | `{$GS.PASSCODE}` | empty (secret) | Fallback password if the family one is empty |
 | `{$GS.WEBAPI.USER}` | `admin` | Phone web user |
 | `{$GS.INTERVAL}` | `6h` | Web query frequency |
-| `{$GS.TIMEOUT}` | `60s` | Maximum time for each web query |
+| `{$GS.TIMEOUT}` | `120s` | Maximum time for each web query |
 | `{$GS.DND.MAX}` | `2h` | Time with DND on before alerting |
 | `{$GS.ICMP.LOSS.WARN}` / `{$GS.ICMP.RTT.WARN}` | `20` / `0.15` | Loss (%) and latency (s) thresholds |
 

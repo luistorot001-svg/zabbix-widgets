@@ -2,6 +2,9 @@
 
 [English](CHANGELOG.md) | **Español**
 
+## 2.4.2
+- Vista Cuadrícula: se quitó la leyenda de colores arriba de los cuadros. Repetía las tarjetas de resumen de arriba y parecía otro juego de filtros.
+
 ## 2.4.1
 - El nombre y la descripción del módulo en el `manifest.json` pasan a inglés
   (**Grandstream phone panel**). Es lo que se ve en *Administration › General › Modules*; el panel

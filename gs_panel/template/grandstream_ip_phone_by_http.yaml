@@ -8,7 +8,9 @@ zabbix_export:
       template: 'Grandstream IP Phone by HTTP'
       name: 'Grandstream IP Phone by HTTP'
       description: |
-        Grandstream (GXP16xx/17xx/21xx, GRP26xx, GXV34xx) consultado directo al teléfono, sin depender del conmutador. v1.8.8.
+        Grandstream (GXP16xx/17xx/21xx, GRP26xx, GXV34xx) consultado directo al teléfono, sin depender del conmutador. v1.8.10.
+        v1.8.10: "extensión no registrada" pasa de High a Average.
+        v1.8.9: timeout 120 s; "API: errores" agrega el tiempo de cada petición (ms) cuando hay error, para ver cuál se cuelga.
         v1.8.8: "volumen de llamada al máximo" se cierra solo si el volumen deja de llegar 2 días (avisos viejos en GRP/GXP que nunca se cerraban).
         v1.8.7: la detección de familia prueba primero https:443 (GRP/GXV) y después http:80 (GXP); en GRP el puerto 80 a veces se queda sin contestar y consumía todo el timeout.
         v1.8.6: "la API no entrega datos" solo tras 2 consultas fallidas seguidas (todo dentro del template, sin acciones); timeout 60 s y un reintento interno ante errores de conexión.
@@ -481,7 +483,15 @@ zabbix_export:
             //   locale, oem); estado por POST con sid; configuración y registro por config_get (pvalues sin la P).
             // OJO: Zabbix sustituye macros también dentro de este código; no escribir nombres de macro con llave y signo de pesos aquí.
             var p = JSON.parse(value);
-            var out = { login: 'none', family: 'n/d', errors: [] };
+            var out = { login: 'none', family: 'n/d', errors: [], steps: [] };
+            var T0 = new Date().getTime();
+            // Tiempo de cada petición (ms), para diagnosticar dónde se va el timeout.
+            function step(name, f) {
+              var t1 = new Date().getTime();
+              try { var res = f(); out.steps.push(name + ' ' + (new Date().getTime() - t1)); return res; }
+              catch (e) { out.steps.push(name + ' FALLÓ ' + (new Date().getTime() - t1)); throw e; }
+            }
+            function shortPath(p) { return String(p).split('?')[0].replace(/^\/(cgi-bin|api)\//, ''); }
             var cookies = {};
             var base = '';
             
@@ -627,12 +637,14 @@ zabbix_export:
             // el tiempo de cada petición es lo que le queda al item, así que ya no habría margen.
             function retryable(e) { return !/timed? ?out|timeout/i.test(String(e)); }
             function request(method, path, data, url0) {
-              try { return request1(method, path, data, url0); }
-              catch (e) {
-                if (!retryable(e)) throw e;
-                out.retries = (out.retries || 0) + 1;
-                return request1(method, path, data, url0);
-              }
+              return step(shortPath(path) || '/', function () {
+                try { return request1(method, path, data, url0); }
+                catch (e) {
+                  if (!retryable(e)) throw e;
+                  out.retries = (out.retries || 0) + 1;
+                  return request1(method, path, data, url0);
+                }
+              });
             }
             function request1(method, path, data, url0) {
               var r = new HttpRequest(), ch = cookieHeader(), b = url0 || base, url = b + path, t;
@@ -718,12 +730,14 @@ zabbix_export:
               out.base = base;
               var gtok = null;
               var gx = function (method, path, body) {
-                try { return gx1(method, path, body); }
-                catch (e) {
-                  if (!retryable(e)) throw e;
-                  out.retries = (out.retries || 0) + 1;
-                  return gx1(method, path, body);
-                }
+                return step(shortPath(path), function () {
+                  try { return gx1(method, path, body); }
+                  catch (e) {
+                    if (!retryable(e)) throw e;
+                    out.retries = (out.retries || 0) + 1;
+                    return gx1(method, path, body);
+                  }
+                });
               };
               var gx1 = function (method, path, body) {
                 var r = new HttpRequest(), t;
@@ -1008,7 +1022,10 @@ zabbix_export:
               parameters:
                 - |
                   var d = JSON.parse(value);
-                  return (d.errors && d.errors.length) ? d.errors.join(' | ').substring(0, 250) : 'ok';
+                  if (!(d.errors && d.errors.length)) return 'ok';
+                  var e = d.errors.join(' | ');
+                  if (e.length > 160) e = e.substring(0, 157) + '...';
+                  return (e + (d.steps && d.steps.length ? ' || ms: ' + d.steps.join(', ') : '')).substring(0, 255);
             - type: DISCARD_UNCHANGED_HEARTBEAT
               parameters:
                 - 1h
@@ -1438,7 +1455,7 @@ zabbix_export:
                 - uuid: a14bdfc0eb7346b29d95622869dbf0cc
                   expression: 'max(/Grandstream IP Phone by HTTP/gs.account.reg[{#ACCOUNT}],#2)=0'
                   name: 'Grandstream {HOST.NAME}: extensión {#SIPID} no registrada'
-                  priority: HIGH
+                  priority: AVERAGE
                   description: 'El teléfono reporta por SNMP la cuenta {#ACCOUNT} ({#SIPID}@{#SIPSERVER}) sin registro en dos lecturas seguidas.'
                   dependencies:
                     - name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
@@ -1574,7 +1591,7 @@ zabbix_export:
           value: 10m
           description: 'Sin respuesta SNMP este tiempo → aviso.'
         - macro: '{$GS.TIMEOUT}'
-          value: 60s
+          value: 120s
           description: 'Timeout total del item Script (login + consultas; máximo de Zabbix 7.0: 10m). El login del GXV calcula PBKDF2 (unos 3 s).'
         - macro: '{$GS.VOLUME.CALL.MAX}'
           value: '8'
