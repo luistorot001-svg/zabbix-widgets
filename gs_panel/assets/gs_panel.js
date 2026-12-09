@@ -13,8 +13,6 @@
     "Limpiar filtros": "Clear filters", "Vista": "View", "Lista": "List", "Cuadrícula": "Grid", "Filtros de la lista": "List filters",
     "Extensión": "Extension", "Ej. 10": "e.g. 10", "Teléfono": "Phone", "Nombre": "Name", "Modelo": "Model", "Disponible": "Available",
     "Registrado": "Registered", "Dato que muestra esta columna": "Data shown in this column", "Filtro de la columna": "Column filter",
-    "Qué significa cada color": "What each color means", "Disponible y registrado": "Available and registered",
-    "Responde, con problema o sin registro": "Responding, with a problem or not registered", "Sin dato o en mantenimiento": "No data or in maintenance",
     "Ningún teléfono cumple estos filtros.": "No phones match these filters.", "Problemas": "Problems",
     "Cuentas SIP de este teléfono": "SIP accounts on this phone", "Problemas activos": "Active problems", "Red": "Network",
     "Latencia": "Latency", "Pérdida": "Loss", "Lectura": "Last reading", "Equipo": "Device", "N.º de parte": "Part number",

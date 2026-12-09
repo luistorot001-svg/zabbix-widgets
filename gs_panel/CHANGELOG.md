@@ -2,6 +2,9 @@
 
 **English** | [Español](CHANGELOG.es.md)
 
+## 2.4.2
+- Grid view: removed the color legend above the tiles. It repeated the summary cards at the top and looked like a second set of filters.
+
 ## 2.4.1
 - The module name and description in `manifest.json` are now in English
   (**Grandstream phone panel**). This is what shows in *Administration › General › Modules*; the
