@@ -37,7 +37,7 @@ class PanelData extends CController {
 	}
 
 	protected function doAction() {
-		$out = ['ahora' => time(), 'hosts' => [], 'items' => [], 'trig' => [], 'error' => ''];
+		$out = ['ahora' => time(), 'hosts' => [], 'items' => [], 'trig' => [], 'sevs' => [], 'error' => ''];
 
 		/*
 		 * Solo se necesita el ID del template. No se usa template.get porque en Zabbix 7.0 un usuario
@@ -58,6 +58,21 @@ class PanelData extends CController {
 				: 'The template "'.self::TEMPLATE.'" does not exist.';
 			return $this->responder($out);
 		}
+
+		/*
+		 * 2.5.0: severidades que usan los triggers del template (y sus prototipos), para que el menú
+		 * "Problemas desde" solo ofrezca esos niveles. Solo devuelve números de severidad.
+		 */
+		$sevs = DBselect(
+			'SELECT DISTINCT t.priority FROM triggers t'.
+			' JOIN functions f ON f.triggerid=t.triggerid'.
+			' JOIN items i ON i.itemid=f.itemid'.
+			' WHERE i.hostid='.zbx_dbstr($template['hostid'])
+		);
+		while ($row = DBfetch($sevs)) {
+			$out['sevs'][] = (int) $row['priority'];
+		}
+		sort($out['sevs']);
 
 		$host_params = [
 			'output' => ['hostid', 'name', 'host', 'maintenance_status'],

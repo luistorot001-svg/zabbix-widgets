@@ -529,9 +529,26 @@
     pintarTodo(ultimos);
   });
   // Severidad mínima (2.3.0): los problemas por debajo no cuentan en tarjetas, colores, columna ni detalle
-  SEV.forEach(function (n, i) { var op = document.createElement("option"); op.value = String(i); op.textContent = i === 0 ? t("Todas") : t(n); $("f-sev").appendChild(op); });
-  $("f-sev").value = String(SEV_MIN);
-  $("f-sev").classList.toggle("activo", SEV_MIN > 0);
+  // 2.5.0: el menú solo ofrece "Todas" y las severidades que usan los triggers del template (datos.sevs).
+  var SEVS_MENU = "";
+  function llenarSev(lista) {
+    var niveles = (lista && lista.length ? lista : [1, 2, 3, 4, 5]).filter(function (n) { return n > 0 && n <= 5; });
+    var clave = niveles.join(",");
+    if (clave === SEVS_MENU) return false;
+    SEVS_MENU = clave;
+    // Si la severidad guardada ya no está en el template, se usa la siguiente más alta que sí esté (mismo filtro).
+    if (SEV_MIN > 0 && niveles.indexOf(SEV_MIN) < 0) {
+      var sig = niveles.filter(function (n) { return n > SEV_MIN; })[0];
+      SEV_MIN = sig || 0;
+    }
+    var sel = $("f-sev");
+    while (sel.firstChild) sel.removeChild(sel.firstChild);
+    [0].concat(niveles).forEach(function (i) { var op = document.createElement("option"); op.value = String(i); op.textContent = i === 0 ? t("Todas") : t(SEV[i]); sel.appendChild(op); });
+    sel.value = String(SEV_MIN);
+    sel.classList.toggle("activo", SEV_MIN > 0);
+    return true;
+  }
+  llenarSev(null);
   $("f-sev").addEventListener("change", function (e) {
     SEV_MIN = Number(e.target.value);
     $("f-sev").classList.toggle("activo", SEV_MIN > 0);
@@ -553,6 +570,7 @@
     leerZabbix().then(function (datos) {
       ultima = datos.ahora;
       ultimosDatos = datos;
+      llenarSev(datos.sevs);
       aviso(null);
       pintarTodo(armar(datos));
       puente("En vivo", "ok", tf("Datos de Zabbix. Última lectura: {f}", { f: fecha(ultima) }));

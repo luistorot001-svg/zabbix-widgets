@@ -2,6 +2,9 @@
 
 [English](CHANGELOG.md) | **Español**
 
+## 2.5.0
+- El menú **Problemas desde** solo muestra las severidades que usan los triggers del template (y sus prototipos), además de Todas. Si la severidad guardada ya no se usa, se elige la siguiente más alta, que filtra igual.
+
 ## 2.4.2
 - Vista Cuadrícula: se quitó la leyenda de colores arriba de los cuadros. Repetía las tarjetas de resumen de arriba y parecía otro juego de filtros.
 

@@ -2,6 +2,9 @@
 
 **English** | [Español](CHANGELOG.es.md)
 
+## 2.5.0
+- The **Problems from** menu only lists the severities used by the template's triggers (and trigger prototypes), plus All. If the saved severity is no longer used, the next higher one is selected, which filters the same way.
+
 ## 2.4.2
 - Grid view: removed the color legend above the tiles. It repeated the summary cards at the top and looked like a second set of filters.
 
