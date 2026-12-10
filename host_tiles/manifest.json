@@ -4,7 +4,7 @@
 	"type": "widget",
 	"name": "Host tiles",
 	"namespace": "HostTiles",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"author": "luistorot001-svg",
 	"url": "https://github.com/luistorot001-svg/zabbix-widgets",
 	"description": "Honeycomb-style tiles (hexagons, rectangles or rounded) for items found by pattern, with names that wrap and shrink to fit the tile.",

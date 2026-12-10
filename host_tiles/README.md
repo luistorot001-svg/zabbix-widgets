@@ -36,15 +36,20 @@ This is an independent widget written from scratch. It does not change or replac
 | Item tags | Filter items by tag. |
 | Show hosts in maintenance | Off by default, like Honeycomb. |
 | Shape | Hexagons, Rounded hexagons, Rectangles or Rounded rectangles. Rectangles fill the whole widget and fit long names best. |
-| Label | Host, Item, or Host: item. |
-| Long names | **Fit to the shape** (wrap and shrink) or **One line (cut)**. |
-| Show name / Show value | At least one must be on. |
-| Decimals, Units | Number format. Empty units = the item's units (with K, M, G). Value mappings are applied. |
+| Long texts | **Fit to the shape** (wrap and shrink) or **One line (cut)**. Applies to Text labels in Auto size. |
+| Show | Primary label and/or Secondary label. At least one. |
+| Primary / Secondary label (Advanced configuration) | **Type**: Text or Value. **Text**: several lines and macros: `{HOST.NAME}`, `{HOST.HOST}`, `{HOST.IP}`, `{HOST.DNS}`, `{HOST.CONN}`, `{HOST.DESCRIPTION}`, `{ITEM.NAME}`, `{ITEM.KEY}`, `{ITEM.VALUE}`, `{ITEM.LASTVALUE}`, `{ITEM.UNITS}` and `{INVENTORY.*}` (for example `{INVENTORY.LOCATION}`). **Decimal places**, **Show units**, **Units** (empty = item units, with K, M, G) and **Position** (before or after the value) for Value. **Size**: Auto, or Custom as % of the tile's text area. **Bold** and **Color** (empty = automatic contrast). Defaults: primary = Text `{HOST.NAME}`, secondary = Value in bold. Value mappings are applied. |
 | Background color | Tile color below the first threshold. Empty = neutral theme color. |
+| Color interpolation | Between two thresholds, the color blends according to how close the value is to each one. |
 | Thresholds | Value + color list for numeric items. Accepts suffixes (`10M`, `1G`). |
 
 Up to 300 tiles, sorted by host and item name. Text on colored tiles switches between white and dark for
 contrast. Tiles without data in the *Max history display period* are dimmed and show "No data".
+
+## Changes
+
+- **1.1.0**: Primary and secondary labels like Honeycomb (Text with macros or Value, decimals, units and position, size Auto or Custom, bold, color) and color interpolation between thresholds. The old *Label* and *Show name / Show value* options are replaced by these.
+- **1.0.0**: first version.
 
 ## License
 

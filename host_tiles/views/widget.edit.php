@@ -23,6 +23,60 @@ if ($groupids_field !== null) {
 	]);
 }
 
+$advanced = new CWidgetFormFieldsetCollapsibleView(Widget::t('Configuración avanzada', 'Advanced configuration'));
+
+foreach (Widget::LABELS as $label) {
+	$advanced->addFieldsGroup(
+		(new CWidgetFieldsGroupView($label === 'primary'
+			? Widget::t('Etiqueta principal', 'Primary label')
+			: Widget::t('Etiqueta secundaria', 'Secondary label')
+		))
+			->addClass('ht-label-group')
+			->addRowClass('js-'.$label.'-group')
+			->addField(new CWidgetFieldRadioButtonListView($data['fields'][$label.'_type']))
+			->addField(
+				(new CWidgetFieldTextAreaView($data['fields'][$label.'_text']))
+					->setAdaptiveWidth(ZBX_TEXTAREA_STANDARD_WIDTH)
+					->setFieldHint(makeHelpIcon(Widget::t(
+						'Acepta varias líneas y macros: {HOST.NAME}, {HOST.HOST}, {HOST.IP}, {HOST.DNS}, {HOST.CONN}, {HOST.DESCRIPTION}, {ITEM.NAME}, {ITEM.KEY}, {ITEM.VALUE}, {ITEM.LASTVALUE}, {ITEM.UNITS} e {INVENTORY.*} (por ejemplo {INVENTORY.LOCATION}).',
+						'Several lines and macros allowed: {HOST.NAME}, {HOST.HOST}, {HOST.IP}, {HOST.DNS}, {HOST.CONN}, {HOST.DESCRIPTION}, {ITEM.NAME}, {ITEM.KEY}, {ITEM.VALUE}, {ITEM.LASTVALUE}, {ITEM.UNITS} and {INVENTORY.*} (for example {INVENTORY.LOCATION}).'
+					)))
+					->addRowClass('js-'.$label.'-text')
+			)
+			->addField(
+				(new CWidgetFieldIntegerBoxView($data['fields'][$label.'_decimals']))
+					->addRowClass('js-'.$label.'-value')
+			)
+			->addField(
+				(new CWidgetFieldRadioButtonListView($data['fields'][$label.'_size_type']))
+			)
+			->addField(
+				(new CWidgetFieldIntegerBoxView($data['fields'][$label.'_size']))
+					->addRowClass('js-'.$label.'-size')
+			)
+			->addField(new CWidgetFieldCheckBoxView($data['fields'][$label.'_bold']))
+			->addField(new CWidgetFieldColorView($data['fields'][$label.'_color']))
+			->addField(
+				(new CWidgetFieldCheckBoxView($data['fields'][$label.'_units_show']))
+					->addRowClass('js-'.$label.'-value')
+			)
+			->addField(
+				(new CWidgetFieldTextBoxView($data['fields'][$label.'_units']))
+					->setPlaceholder(Widget::t('vacío = del ítem', 'empty = item units'))
+					->addRowClass('js-'.$label.'-value')
+			)
+			->addField(
+				(new CWidgetFieldSelectView($data['fields'][$label.'_units_pos']))
+					->addRowClass('js-'.$label.'-value')
+			)
+	);
+}
+
+$advanced
+	->addField(new CWidgetFieldColorView($data['fields']['base_color']))
+	->addField(new CWidgetFieldCheckBoxView($data['fields']['interpolation']))
+	->addField(new CWidgetFieldThresholdsView($data['fields']['thresholds']));
+
 (new CWidgetFormView($data))
 	->addField($groupids_field)
 	->addField($hostids_field)
@@ -55,33 +109,15 @@ if ($groupids_field !== null) {
 		new CWidgetFieldRadioButtonListView($data['fields']['shape'])
 	)
 	->addField(
-		new CWidgetFieldRadioButtonListView($data['fields']['label'])
-	)
-	->addField(
 		new CWidgetFieldRadioButtonListView($data['fields']['name_fit'])
 	)
-	->addField(
-		new CWidgetFieldCheckBoxView($data['fields']['show_name'])
+	->addFieldsGroup(
+		(new CWidgetFieldsGroupView(Widget::t('Mostrar', 'Show')))
+			->addClass('ht-show-group')
+			->addField(new CWidgetFieldCheckBoxView($data['fields']['show_primary']))
+			->addField(new CWidgetFieldCheckBoxView($data['fields']['show_secondary']))
 	)
-	->addField(
-		new CWidgetFieldCheckBoxView($data['fields']['show_value'])
-	)
-	->addFieldset(
-		(new CWidgetFormFieldsetCollapsibleView(Widget::t('Valor y colores', 'Value and colors')))
-			->addField(
-				new CWidgetFieldIntegerBoxView($data['fields']['decimals'])
-			)
-			->addField(
-				(new CWidgetFieldTextBoxView($data['fields']['units']))
-					->setPlaceholder(Widget::t('vacío = unidades del ítem', 'empty = item units'))
-			)
-			->addField(
-				new CWidgetFieldColorView($data['fields']['base_color'])
-			)
-			->addField(
-				new CWidgetFieldThresholdsView($data['fields']['thresholds'])
-			)
-	)
+	->addFieldset($advanced)
 	->includeJsFile('widget.edit.js.php')
 	->addJavaScript('widget_host_tiles_form.init('.json_encode([
 		'thresholds_colors' => CWidgetFieldColumnsList::THRESHOLDS_DEFAULT_COLOR_PALETTE

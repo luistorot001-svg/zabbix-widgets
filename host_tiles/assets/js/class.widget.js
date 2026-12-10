@@ -186,93 +186,166 @@ class CWidgetHostTiles extends CWidget {
 	}
 
 	/**
-	 * Tamaño de letra. El valor usa el mismo tamaño en todas las celdas (el que quepa en todas). El nombre se
-	 * calcula por celda: en modo "Ajustar" se parte en varias líneas y baja de tamaño hasta caber; en modo
-	 * "Una línea" se achica hasta un mínimo y luego se recorta con "…".
+	 * Tamaño de letra de las etiquetas (principal y secundaria):
+	 * - Tamaño personalizado: ese % de la altura de la zona de texto.
+	 * - Valor en Auto: una línea, el mismo tamaño en todas las celdas (el que quepa en todas).
+	 * - Texto en Auto: por celda. En modo "Ajustar" se parte en varias líneas y baja de tamaño hasta caber;
+	 *   en modo "Una línea" se achica hasta un mínimo y luego se recorta con "…".
 	 */
 	_fitTexts(root, cells) {
 		const LH = CWidgetHostTiles.LINE_HEIGHT;
 		const MIN = CWidgetHostTiles.FONT_MIN;
 		const wrap = root.classList.contains('ht-wrap');
 
-		// Valor: una línea, el mismo tamaño en todas las celdas.
-		let value_fs = Infinity;
+		const isAuto = (label) => label.dataset.size === '0';
+		const isValue = (label) => label.classList.contains('ht-value');
 
-		for (const cell of cells) {
-			const value = cell.querySelector('.ht-value');
+		// Parte de la altura que puede usar un valor en Auto, según la otra etiqueta.
+		const valueShare = (labels, label) => {
+			const other = labels.find(l => l !== label);
 
-			if (value === null) {
-				continue;
+			if (other === undefined) {
+				return 1;
 			}
 
-			const has_name = cell.querySelector('.ht-name') !== null;
-			const max_h = cell._ht_box.h * (has_name ? .42 : 1);
-			const fs = Math.min(max_h / LH, this._oneLineSize(value, cell._ht_box.w));
+			if (!isAuto(other)) {
+				return Math.max(.1, 1 - Number(other.dataset.size) / 100);
+			}
 
-			value_fs = Math.min(value_fs, fs);
-		}
+			return isValue(other) ? .5 : .42;
+		};
 
-		value_fs = value_fs === Infinity ? 0 : Math.max(MIN, value_fs);
-
-		const names = [];
+		// 1. Valores en Auto: el mismo tamaño en todas las celdas, por posición.
+		const value_fs = {};
 
 		for (const cell of cells) {
-			const value = cell.querySelector('.ht-value');
-			const name = cell.querySelector('.ht-name');
+			const labels = [...cell.querySelectorAll('.ht-label')];
+
+			cell._ht_labels = labels;
+
+			for (const label of labels) {
+				label.style.fontSize = '';
+				label.style.webkitLineClamp = '';
+				label.style.maxHeight = '';
+				label.classList.remove('ht-break-any');
+
+				if (isValue(label) && isAuto(label)) {
+					const fs = Math.min(cell._ht_box.h * valueShare(labels, label) / LH,
+						this._oneLineSize(label, cell._ht_box.w)
+					);
+					const pos = label.dataset.pos;
+
+					value_fs[pos] = Math.min(value_fs[pos] ?? Infinity, fs);
+				}
+			}
+		}
+
+		const texts = [];
+
+		for (const cell of cells) {
 			const box = cell._ht_box;
+			const labels = cell._ht_labels;
 
-			if (value !== null) {
-				value.style.fontSize = `${value_fs}px`;
+			// 2. Tamaños fijos: personalizados y valores en Auto.
+			for (const label of labels) {
+				if (!isAuto(label)) {
+					label.style.fontSize = `${Math.max(MIN, box.h * Number(label.dataset.size) / 100 / LH)}px`;
+
+					if (!isValue(label) && wrap) {
+						CWidgetHostTiles._addBreaks(label);
+					}
+				}
+				else if (isValue(label)) {
+					label.style.fontSize = `${Math.max(MIN, value_fs[label.dataset.pos])}px`;
+				}
 			}
 
-			if (name === null) {
+			// 3. Textos en Auto, en el espacio que queda.
+			// Texto con tamaño personalizado que no cabe: se parte donde sea y se cortan las líneas que sobran.
+			for (const label of labels.filter(l => !isAuto(l) && !isValue(l))) {
+				const fs = parseFloat(label.style.fontSize);
+				const others_h = labels.filter(l => l !== label).reduce((sum, l) => sum + l.offsetHeight, 0);
+				const avail_h = Math.max(fs * LH, box.h - others_h);
+
+				if (label.scrollWidth > box.w + .5) {
+					label.classList.add('ht-break-any');
+				}
+
+				if (label.scrollHeight > avail_h + .5) {
+					const lines = Math.max(1, Math.floor(avail_h / (fs * LH)));
+
+					label.style.webkitLineClamp = String(lines);
+					label.style.maxHeight = `${lines * fs * LH}px`;
+				}
+			}
+
+			const auto_texts = labels.filter(l => isAuto(l) && !isValue(l));
+
+			if (!auto_texts.length) {
 				continue;
 			}
 
-			const avail_h = box.h - (value !== null ? value_fs * LH : 0);
-			const cap = value !== null ? Math.max(MIN, value_fs * .8) : avail_h / LH;
+			const fixed_h = labels
+				.filter(l => !auto_texts.includes(l))
+				.reduce((sum, l) => sum + l.offsetHeight, 0);
 
-			name.style.webkitLineClamp = '';
-			name.style.maxHeight = '';
-			name.classList.remove('ht-break-any');
+			const value_label = labels.find(l => isValue(l) && isAuto(l));
+			const cap_base = value_label !== undefined ? Math.max(MIN, value_fs[value_label.dataset.pos] * .8) : Infinity;
 
-			if (!wrap) {
-				const fs = Math.min(cap, avail_h / LH, this._oneLineSize(name, box.w));
+			let free_h = Math.max(MIN * LH, box.h - fixed_h);
 
-				names.push({name, fs: Math.max(CWidgetHostTiles.FONT_MIN_ONE_LINE, fs), avail_h, clamp: false});
-				continue;
-			}
+			auto_texts.forEach((label, i) => {
+				const avail_h = auto_texts.length === 2 && i === 0 ? free_h * .55 : free_h;
+				const cap = Math.min(cap_base, avail_h / LH);
 
-			CWidgetHostTiles._addBreaks(name);
+				if (!wrap) {
+					const fs = Math.min(cap, this._oneLineSize(label, box.w));
 
-			// Primero sin partir palabras (solo en espacios y en - _ . / : @). Si ni con la letra mínima cabe,
-			// se permite partir en cualquier letra.
-			let fs = CWidgetHostTiles._largestFit(name, box.w, avail_h, Math.max(MIN, Math.min(cap, avail_h / LH)));
+					label.style.fontSize = `${Math.max(CWidgetHostTiles.FONT_MIN_ONE_LINE, fs)}px`;
+					texts.push({label, fs: Math.max(CWidgetHostTiles.FONT_MIN_ONE_LINE, fs), avail_h, clamp: false});
+				}
+				else {
+					CWidgetHostTiles._addBreaks(label);
 
-			if (fs === null) {
-				name.classList.add('ht-break-any');
-				fs = CWidgetHostTiles._largestFit(name, box.w, avail_h, Math.max(MIN, Math.min(cap, avail_h / LH)));
-			}
+					// Primero sin partir palabras (solo en espacios y en - _ . / : @). Si ni con la letra mínima
+					// cabe, se permite partir en cualquier letra.
+					let fs = CWidgetHostTiles._largestFit(label, box.w, avail_h, Math.max(MIN, cap));
 
-			names.push({name, fs: fs ?? MIN, avail_h, clamp: fs === null});
+					if (fs === null) {
+						label.classList.add('ht-break-any');
+						fs = CWidgetHostTiles._largestFit(label, box.w, avail_h, Math.max(MIN, cap));
+					}
+
+					label.style.fontSize = `${fs ?? MIN}px`;
+					texts.push({label, fs: fs ?? MIN, avail_h, clamp: fs === null});
+				}
+
+				free_h = Math.max(MIN * LH, free_h - label.offsetHeight);
+			});
 		}
 
-		// Que un nombre corto no quede enorme junto a los largos: tope de 1.3 veces la mediana.
-		if (names.length) {
-			const sorted = names.map(n => n.fs).sort((a, b) => a - b);
+		// 4. Que un texto corto no quede enorme junto a los largos: tope de 1.3 veces la mediana (por posición).
+		for (const pos of ['primary', 'secondary']) {
+			const group = texts.filter(t => t.label.dataset.pos === pos);
+
+			if (!group.length) {
+				continue;
+			}
+
+			const sorted = group.map(t => t.fs).sort((a, b) => a - b);
 			const limit = sorted[Math.floor(sorted.length / 2)] * 1.3;
 
-			for (const n of names) {
-				const fs = Math.min(n.fs, limit);
+			for (const t of group) {
+				const fs = Math.min(t.fs, limit);
 
-				n.name.style.fontSize = `${fs}px`;
+				t.label.style.fontSize = `${fs}px`;
 
 				// Ni con la letra mínima cabe: se cortan las líneas que sobran con "…".
-				if (n.clamp) {
-					const lines = Math.max(1, Math.floor(n.avail_h / (fs * LH)));
+				if (t.clamp) {
+					const lines = Math.max(1, Math.floor(t.avail_h / (fs * LH)));
 
-					n.name.style.webkitLineClamp = String(lines);
-					n.name.style.maxHeight = `${lines * fs * LH}px`;
+					t.label.style.webkitLineClamp = String(lines);
+					t.label.style.maxHeight = `${lines * fs * LH}px`;
 				}
 			}
 		}

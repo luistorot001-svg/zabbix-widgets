@@ -16,7 +16,9 @@ use Zabbix\Widgets\Fields\{
 	CWidgetFieldMultiSelectHost,
 	CWidgetFieldPatternSelectItem,
 	CWidgetFieldRadioButtonList,
+	CWidgetFieldSelect,
 	CWidgetFieldTags,
+	CWidgetFieldTextArea,
 	CWidgetFieldTextBox,
 	CWidgetFieldThresholds
 };
@@ -30,10 +32,25 @@ class WidgetForm extends CWidgetForm {
 			return $errors;
 		}
 
-		if ((int) $this->getFieldValue('show_name') !== 1 && (int) $this->getFieldValue('show_value') !== 1) {
-			$errors[] = Widget::t('Mostrar: marca al menos el nombre o el valor.',
-				'Show: select at least the name or the value.'
-			);
+		$shown = false;
+
+		foreach (Widget::LABELS as $label) {
+			if ((int) $this->getFieldValue('show_'.$label) !== 1) {
+				continue;
+			}
+
+			$shown = true;
+
+			if ((int) $this->getFieldValue($label.'_type') === Widget::LABEL_TYPE_TEXT
+					&& trim((string) $this->getFieldValue($label.'_text')) === '') {
+				$errors[] = $label === 'primary'
+					? Widget::t('Etiqueta principal: escribe el texto.', 'Primary label: enter the text.')
+					: Widget::t('Etiqueta secundaria: escribe el texto.', 'Secondary label: enter the text.');
+			}
+		}
+
+		if (!$shown) {
+			$errors[] = Widget::t('Mostrar: marca al menos una etiqueta.', 'Show: select at least one label.');
 		}
 
 		return $errors;
@@ -42,7 +59,7 @@ class WidgetForm extends CWidgetForm {
 	public function addFields(): self {
 		$is_template = $this->isTemplateDashboard();
 
-		return $this
+		$this
 			->addField($is_template
 				? null
 				: new CWidgetFieldMultiSelectGroup('groupids', Widget::t('Grupos de equipos', 'Host groups'))
@@ -96,35 +113,77 @@ class WidgetForm extends CWidgetForm {
 				]))->setDefault(Widget::SHAPE_HEXAGON)
 			)
 			->addField(
-				(new CWidgetFieldRadioButtonList('label', Widget::t('Etiqueta', 'Label'), [
-					Widget::LABEL_HOST => Widget::t('Equipo', 'Host'),
-					Widget::LABEL_ITEM => Widget::t('Ítem', 'Item'),
-					Widget::LABEL_HOST_ITEM => Widget::t('Equipo: ítem', 'Host: item')
-				]))->setDefault(Widget::LABEL_HOST)
-			)
-			->addField(
-				(new CWidgetFieldRadioButtonList('name_fit', Widget::t('Nombres largos', 'Long names'), [
+				(new CWidgetFieldRadioButtonList('name_fit', Widget::t('Textos largos', 'Long texts'), [
 					Widget::FIT_WRAP => Widget::t('Ajustar a la figura', 'Fit to the shape'),
 					Widget::FIT_ONE_LINE => Widget::t('Una línea (recortar)', 'One line (cut)')
 				]))->setDefault(Widget::FIT_WRAP)
 			)
 			->addField(
-				(new CWidgetFieldCheckBox('show_name', Widget::t('Mostrar nombre', 'Show name')))->setDefault(1)
-			)
-			->addField(
-				(new CWidgetFieldCheckBox('show_value', Widget::t('Mostrar valor', 'Show value')))->setDefault(1)
-			)
-			->addField(
-				(new CWidgetFieldIntegerBox('decimals', Widget::t('Decimales', 'Decimals'), 0, 10))->setDefault(2)
-			)
-			->addField(
-				new CWidgetFieldTextBox('units', Widget::t('Unidades', 'Units'))
-			)
-			->addField(
 				new CWidgetFieldColor('base_color', Widget::t('Color de fondo', 'Background color'))
+			)
+			->addField(
+				new CWidgetFieldCheckBox('interpolation', Widget::t('Interpolar colores', 'Color interpolation'))
 			)
 			->addField(
 				new CWidgetFieldThresholds('thresholds', Widget::t('Umbrales', 'Thresholds'))
 			);
+
+		$defaults = [
+			'primary' => [Widget::LABEL_TYPE_TEXT, '{HOST.NAME}', 20, 0],
+			'secondary' => [Widget::LABEL_TYPE_VALUE, '', 30, 1]
+		];
+
+		foreach ($defaults as $label => [$type, $text, $size, $bold]) {
+			$this
+				->addField(
+					(new CWidgetFieldCheckBox('show_'.$label, $label === 'primary'
+						? Widget::t('Etiqueta principal', 'Primary label')
+						: Widget::t('Etiqueta secundaria', 'Secondary label')
+					))->setDefault(1)
+				)
+				->addField(
+					(new CWidgetFieldRadioButtonList($label.'_type', Widget::t('Tipo', 'Type'), [
+						Widget::LABEL_TYPE_TEXT => Widget::t('Texto', 'Text'),
+						Widget::LABEL_TYPE_VALUE => Widget::t('Valor', 'Value')
+					]))->setDefault($type)
+				)
+				->addField(
+					(new CWidgetFieldTextArea($label.'_text', Widget::t('Texto', 'Text')))->setDefault($text)
+				)
+				->addField(
+					(new CWidgetFieldIntegerBox($label.'_decimals', Widget::t('Decimales', 'Decimal places'), 0, 10))
+						->setDefault(2)
+				)
+				->addField(
+					(new CWidgetFieldCheckBox($label.'_units_show', Widget::t('Mostrar unidades', 'Show units')))->setDefault(1)
+				)
+				->addField(
+					new CWidgetFieldTextBox($label.'_units', Widget::t('Unidades', 'Units'))
+				)
+				->addField(
+					(new CWidgetFieldSelect($label.'_units_pos', Widget::t('Posición', 'Position'), [
+						Widget::UNITS_BEFORE => Widget::t('Antes del valor', 'Before value'),
+						Widget::UNITS_AFTER => Widget::t('Después del valor', 'After value')
+					]))->setDefault(Widget::UNITS_AFTER)
+				)
+				->addField(
+					(new CWidgetFieldRadioButtonList($label.'_size_type', Widget::t('Tamaño', 'Size'), [
+						Widget::SIZE_AUTO => Widget::t('Auto', 'Auto'),
+						Widget::SIZE_CUSTOM => Widget::t('Personalizado', 'Custom')
+					]))->setDefault(Widget::SIZE_AUTO)
+				)
+				->addField(
+					(new CWidgetFieldIntegerBox($label.'_size', Widget::t('Tamaño (%)', 'Size (%)'), 1, 100))
+						->setDefault($size)
+				)
+				->addField(
+					(new CWidgetFieldCheckBox($label.'_bold', Widget::t('Negrita', 'Bold')))->setDefault($bold)
+				)
+				->addField(
+					new CWidgetFieldColor($label.'_color', Widget::t('Color', 'Color'))
+				);
+		}
+
+		return $this;
 	}
 }

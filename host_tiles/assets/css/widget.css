@@ -83,14 +83,24 @@ html[color-scheme="dark"] .ht {
 }
 
 .ht-value {
-	font-weight: bold;
 	white-space: nowrap;
 	text-overflow: ellipsis;
 	flex-shrink: 0;
 }
 
-.ht-nodata-text {
+.ht-label {
 	font-weight: normal;
+}
+
+.ht-bold {
+	font-weight: bold;
+}
+
+.ht-wrap .ht-name {
+	white-space: pre-line;
+}
+
+.ht-nodata-text {
 	opacity: .8;
 }
 
@@ -101,4 +111,35 @@ html[color-scheme="dark"] .ht {
 	z-index: 3;
 	font-size: 11px;
 	opacity: .7;
+}
+
+/* Formulario: etiqueta a la izquierda y campo a la derecha dentro de cada grupo. */
+.form-grid .fields-group.ht-label-group {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	column-gap: 10px;
+	row-gap: 6px;
+	align-items: center;
+}
+
+.form-grid .fields-group.ht-show-group {
+	display: grid;
+	grid-template-columns: max-content max-content max-content max-content;
+	column-gap: 8px;
+	align-items: center;
+}
+
+.form-grid .fields-group.ht-label-group > label,
+.form-grid .fields-group.ht-label-group > .form-field,
+.form-grid .fields-group.ht-show-group > label,
+.form-grid .fields-group.ht-show-group > .form-field {
+	grid-column: auto;
+	margin: 0;
+	padding: 0;
+	text-align: right;
+}
+
+.form-grid .fields-group.ht-label-group > .form-field,
+.form-grid .fields-group.ht-show-group > .form-field {
+	text-align: left;
 }

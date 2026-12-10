@@ -36,16 +36,21 @@ Es un widget independiente escrito desde cero. No modifica ni reemplaza el Honey
 | Etiquetas de ítem | Filtra ítems por etiqueta. |
 | Mostrar equipos en mantenimiento | Apagado por defecto, igual que Honeycomb. |
 | Figura | Hexágonos, Hexágonos redondeados, Rectángulos o Rectángulos redondeados. Los rectángulos llenan todo el widget y son los que mejor muestran nombres largos. |
-| Etiqueta | Equipo, Ítem, o Equipo: ítem. |
-| Nombres largos | **Ajustar a la figura** (varias líneas y letra más chica) o **Una línea (recortar)**. |
-| Mostrar nombre / Mostrar valor | Al menos uno debe estar marcado. |
-| Decimales, Unidades | Formato del número. Unidades vacías = las del ítem (con K, M, G). Se aplican los mapeos de valores. |
+| Textos largos | **Ajustar a la figura** (varias líneas y letra más chica) o **Una línea (recortar)**. Aplica a etiquetas de Texto con tamaño Auto. |
+| Mostrar | Etiqueta principal y/o secundaria. Al menos una. |
+| Etiqueta principal / secundaria (Configuración avanzada) | **Tipo**: Texto o Valor. **Texto**: varias líneas y macros: `{HOST.NAME}`, `{HOST.HOST}`, `{HOST.IP}`, `{HOST.DNS}`, `{HOST.CONN}`, `{HOST.DESCRIPTION}`, `{ITEM.NAME}`, `{ITEM.KEY}`, `{ITEM.VALUE}`, `{ITEM.LASTVALUE}`, `{ITEM.UNITS}` e `{INVENTORY.*}` (por ejemplo `{INVENTORY.LOCATION}`). **Decimales**, **Mostrar unidades**, **Unidades** (vacío = las del ítem, con K, M, G) y **Posición** (antes o después del valor) para Valor. **Tamaño**: Auto, o Personalizado como % del área de texto de la celda. **Negrita** y **Color** (vacío = contraste automático). Por defecto: principal = Texto `{HOST.NAME}`, secundaria = Valor en negrita. Se aplican los mapeos de valores. |
 | Color de fondo | Color de la celda antes del primer umbral. Vacío = color neutro del tema. |
+| Interpolar colores | Entre dos umbrales, el color se mezcla según qué tan cerca está el valor de cada uno. |
 | Umbrales | Lista de valor + color para ítems numéricos. Acepta sufijos (`10M`, `1G`). |
 
 Hasta 300 celdas, ordenadas por equipo y nombre de ítem. El texto sobre celdas de color cambia entre blanco y
 oscuro para que se lea. Las celdas sin datos dentro del *Max history display period* salen atenuadas con
 "Sin datos".
+
+## Cambios
+
+- **1.1.0**: etiquetas principal y secundaria como en Honeycomb (Texto con macros o Valor, decimales, unidades y posición, tamaño Auto o Personalizado, negrita, color) e interpolación de colores entre umbrales. Reemplazan las opciones *Etiqueta* y *Mostrar nombre / Mostrar valor* anteriores.
+- **1.0.0**: primera versión.
 
 ## Licencia
 

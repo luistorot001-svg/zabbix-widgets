@@ -45,31 +45,64 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$last_values = Manager::History()->getLastValues($items, 1, $history_period);
 
 		$thresholds = $this->parseThresholds();
+		$hosts = $this->getHostsForMacros($items);
 		$tiles = [];
 
 		foreach ($items as $item) {
 			$last = $last_values[$item['itemid']][0] ?? null;
 			$is_numeric = in_array($item['value_type'], [ITEM_VALUE_TYPE_FLOAT, ITEM_VALUE_TYPE_UINT64]);
+			$host = $hosts[$item['hostid']] ?? ['host' => '', 'name' => $item['host_name']];
 
-			$value = null;
 			$color = $f['base_color'];
 
-			if ($last !== null) {
-				$value = $this->formatValue($item, (string) $last['value'], $is_numeric);
-
-				if ($is_numeric) {
-					$color = $this->colorFor((float) $last['value'], $thresholds);
-				}
+			if ($last !== null && $is_numeric) {
+				$color = $this->colorFor((float) $last['value'], $thresholds);
 			}
 
-			$label = $this->getLabel($item);
+			$labels = [];
+
+			foreach (Widget::LABELS as $label) {
+				if ((int) $f['show_'.$label] !== 1) {
+					continue;
+				}
+
+				$value = $last !== null
+					? $this->formatValue($item, (string) $last['value'], $is_numeric, $label)
+					: null;
+
+				if ((int) $f[$label.'_type'] === Widget::LABEL_TYPE_VALUE) {
+					$labels[] = [
+						'kind' => 'value',
+						'text' => $value ?? Widget::t('Sin datos', 'No data'),
+						'nodata' => $value === null
+					];
+				}
+				else {
+					$labels[] = [
+						'kind' => 'text',
+						'text' => $this->resolveMacros((string) $f[$label.'_text'], $item, $host,
+							$value ?? Widget::t('Sin datos', 'No data')
+						),
+						'nodata' => false
+					];
+				}
+
+				$labels[count($labels) - 1] += [
+					'pos' => $label,
+					'size' => (int) $f[$label.'_size_type'] === Widget::SIZE_CUSTOM ? (int) $f[$label.'_size'] : 0,
+					'bold' => (int) $f[$label.'_bold'] === 1,
+					'color' => $f[$label.'_color']
+				];
+			}
+
+			$plain = $last !== null ? $this->formatValue($item, (string) $last['value'], $is_numeric, null) : null;
 
 			$tiles[] = [
-				'label' => $label,
-				'value' => $value,
+				'labels' => $labels,
+				'nodata' => $last === null,
 				'color' => $color,
 				'text_color' => $color !== '' ? self::contrastColor($color) : '',
-				'title' => $item['host_name']."\n".$item['name']."\n".($value ?? Widget::t('Sin datos', 'No data'))
+				'title' => $item['host_name']."\n".$item['name']."\n".($plain ?? Widget::t('Sin datos', 'No data'))
 					.($last !== null ? "\n".zbx_date2str(DATE_TIME_FORMAT_SECONDS, $last['clock']) : ''),
 				'url' => (new CUrl('history.php'))
 					->setArgument('action', $is_numeric ? HISTORY_GRAPH : HISTORY_VALUES)
@@ -82,9 +115,6 @@ class WidgetView extends CControllerDashboardWidgetView {
 			'items' => $tiles,
 			'shape' => (int) $f['shape'],
 			'name_fit' => (int) $f['name_fit'],
-			'show_name' => (int) $f['show_name'] === 1,
-			'show_value' => (int) $f['show_value'] === 1,
-			'nodata_text' => Widget::t('Sin datos', 'No data'),
 			'truncated' => $this->total_items > self::MAX_TILES
 				? Widget::t('Se muestran '.self::MAX_TILES.' de '.$this->total_items.' ítems.',
 					'Showing '.self::MAX_TILES.' of '.$this->total_items.' items.'
@@ -145,7 +175,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$patterns = in_array('*', $f['items'], true) ? null : $f['items'];
 
 		$items = API::Item()->get([
-			'output' => ['itemid', 'hostid', $name_field, 'value_type', 'units'],
+			'output' => ['itemid', 'hostid', 'key_', $name_field, 'value_type', 'units'],
 			'selectHosts' => ['name'],
 			'selectValueMap' => ['mappings'],
 			'hostids' => $hostids,
@@ -192,26 +222,55 @@ class WidgetView extends CControllerDashboardWidgetView {
 	}
 
 	/**
-	 * Color del umbral más alto que el valor alcanzó, o el color de fondo.
+	 * Color del umbral más alto que el valor alcanzó, o el color de fondo si no alcanzó ninguno. Con
+	 * "Interpolar colores", entre dos umbrales el color se mezcla según qué tan cerca está de cada uno.
 	 */
 	private function colorFor(float $value, array $thresholds): string {
 		$color = $this->fields_values['base_color'];
 
-		foreach ($thresholds as [$threshold, $threshold_color]) {
+		if (!$thresholds || $value < $thresholds[0][0]) {
+			return $color;
+		}
+
+		$count = count($thresholds);
+
+		for ($i = 0; $i < $count; $i++) {
+			[$threshold, $threshold_color] = $thresholds[$i];
+
 			if ($value < $threshold) {
 				break;
 			}
 
 			$color = $threshold_color;
+
+			if ((int) $this->fields_values['interpolation'] === 1 && $i + 1 < $count
+					&& $value < $thresholds[$i + 1][0]) {
+				$ratio = ($value - $threshold) / ($thresholds[$i + 1][0] - $threshold);
+
+				return self::mixColors($threshold_color, $thresholds[$i + 1][1], $ratio);
+			}
 		}
 
 		return $color;
 	}
 
+	private static function mixColors(string $from, string $to, float $ratio): string {
+		$result = '';
+
+		for ($i = 0; $i < 6; $i += 2) {
+			$a = hexdec(substr($from, $i, 2));
+			$b = hexdec(substr($to, $i, 2));
+			$result .= sprintf('%02X', (int) round($a + ($b - $a) * $ratio));
+		}
+
+		return $result;
+	}
+
 	/**
-	 * Valor con su mapeo de valores, o con unidades y decimales si es numérico.
+	 * Valor con su mapeo de valores o, si es numérico, con los decimales y unidades de la etiqueta. Sin
+	 * etiqueta ($label null) usa 2 decimales y las unidades del ítem (para el texto al pasar el mouse).
 	 */
-	private function formatValue(array $item, string $value, bool $is_numeric): string {
+	private function formatValue(array $item, string $value, bool $is_numeric, ?string $label): string {
 		$mapped = CValueMapHelper::getMappedValue($item['value_type'], $value, $item['valuemap']);
 
 		if ($mapped !== false) {
@@ -222,27 +281,94 @@ class WidgetView extends CControllerDashboardWidgetView {
 			return mb_strlen($value) > 60 ? mb_substr($value, 0, 60).'…' : $value;
 		}
 
+		$f = $this->fields_values;
+		$show_units = $label === null || (int) $f[$label.'_units_show'] === 1;
+		$units = $label !== null && $f[$label.'_units'] !== '' ? $f[$label.'_units'] : $item['units'];
+
 		$raw = convertUnitsRaw([
 			'value' => $value,
-			'units' => $this->fields_values['units'] !== '' ? $this->fields_values['units'] : $item['units'],
-			'decimals' => (int) $this->fields_values['decimals'],
+			'units' => $show_units ? $units : '',
+			'decimals' => $label !== null ? (int) $f[$label.'_decimals'] : 2,
 			'decimals_exact' => true
 		]);
 
-		return trim($raw['value'].' '.$raw['units']);
+		$number = (string) $raw['value'];
+		$units = trim((string) $raw['units']);
+
+		if ($units === '') {
+			return $number;
+		}
+
+		return $label !== null && (int) $f[$label.'_units_pos'] === Widget::UNITS_BEFORE
+			? $units.' '.$number
+			: $number.' '.$units;
 	}
 
-	private function getLabel(array $item): string {
-		switch ((int) $this->fields_values['label']) {
-			case Widget::LABEL_ITEM:
-				return $item['name'];
+	/**
+	 * Datos de los equipos para las macros: nombre técnico, descripción, interfaz principal e inventario.
+	 */
+	private function getHostsForMacros(array $items): array {
+		$texts = '';
 
-			case Widget::LABEL_HOST_ITEM:
-				return $item['host_name'].NAME_DELIMITER.$item['name'];
-
-			default:
-				return $item['host_name'];
+		foreach (Widget::LABELS as $label) {
+			$texts .= (string) $this->fields_values[$label.'_text'];
 		}
+
+		if (!preg_match('/\{(HOST|INVENTORY)\./', $texts)) {
+			return [];
+		}
+
+		return API::Host()->get([
+			'output' => ['hostid', 'host', 'name', 'description'],
+			'selectInterfaces' => ['ip', 'dns', 'useip', 'main', 'type'],
+			'selectInventory' => strpos($texts, '{INVENTORY.') !== false ? API_OUTPUT_EXTEND : null,
+			'hostids' => array_unique(array_column($items, 'hostid')),
+			'preservekeys' => true
+		]);
+	}
+
+	/**
+	 * Macros soportadas: {HOST.NAME}, {HOST.HOST}, {HOST.IP}, {HOST.DNS}, {HOST.CONN}, {HOST.DESCRIPTION},
+	 * {ITEM.NAME}, {ITEM.KEY}, {ITEM.VALUE}, {ITEM.LASTVALUE}, {ITEM.UNITS} e {INVENTORY.*}
+	 * (por ejemplo {INVENTORY.LOCATION} o {INVENTORY.SITE.CITY}).
+	 */
+	private function resolveMacros(string $text, array $item, array $host, string $value): string {
+		$interface = null;
+
+		foreach ($host['interfaces'] ?? [] as $candidate) {
+			if ((int) $candidate['main'] === INTERFACE_PRIMARY
+					&& ($interface === null || (int) $candidate['type'] === INTERFACE_TYPE_AGENT)) {
+				$interface = $candidate;
+			}
+		}
+
+		$macros = [
+			'{HOST.NAME}' => $item['host_name'],
+			'{HOST.HOST}' => $host['host'] ?? '',
+			'{HOST.IP}' => $interface['ip'] ?? '',
+			'{HOST.DNS}' => $interface['dns'] ?? '',
+			'{HOST.CONN}' => $interface !== null
+				? ((int) $interface['useip'] === INTERFACE_USE_IP ? $interface['ip'] : $interface['dns'])
+				: '',
+			'{HOST.DESCRIPTION}' => $host['description'] ?? '',
+			'{ITEM.NAME}' => $item['name'],
+			'{ITEM.KEY}' => $item['key_'],
+			'{ITEM.VALUE}' => $value,
+			'{ITEM.LASTVALUE}' => $value,
+			'{ITEM.UNITS}' => $item['units']
+		];
+
+		$text = strtr($text, $macros);
+
+		if (is_array($host['inventory'] ?? null)) {
+			$text = preg_replace_callback('/\{INVENTORY\.([A-Z0-9.]+)\}/', static function (array $m) use ($host) {
+				$field = strtolower(str_replace('.', '_', $m[1]));
+
+				return array_key_exists($field, $host['inventory']) ? (string) $host['inventory'][$field] : $m[0];
+			}, $text);
+		}
+
+		return trim($text);
 	}
 
 	/**

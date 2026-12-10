@@ -30,19 +30,25 @@ else {
 	foreach ($t['items'] as $tile) {
 		$text = [];
 
-		if ($t['show_name']) {
-			$text[] = (new CDiv($tile['label']))->addClass('ht-name');
-		}
+		foreach ($tile['labels'] as $label) {
+			$div = (new CDiv($label['text']))
+				->addClass('ht-label')
+				->addClass($label['kind'] === 'value' ? 'ht-value' : 'ht-name')
+				->addClass($label['bold'] ? 'ht-bold' : null)
+				->addClass($label['nodata'] ? 'ht-nodata-text' : null)
+				->setAttribute('data-pos', $label['pos'])
+				->setAttribute('data-size', $label['size']);
 
-		if ($t['show_value']) {
-			$text[] = (new CDiv($tile['value'] ?? $t['nodata_text']))
-				->addClass('ht-value')
-				->addClass($tile['value'] === null ? 'ht-nodata-text' : null);
+			if ($label['color'] !== '') {
+				$div->addStyle('color: #'.$label['color'].';');
+			}
+
+			$text[] = $div;
 		}
 
 		$cell = (new CLink(null, $tile['url']))
 			->addClass('ht-cell')
-			->addClass($tile['value'] === null ? 'ht-nodata' : null)
+			->addClass($tile['nodata'] ? 'ht-nodata' : null)
 			->setAttribute('title', $tile['title'])
 			->addItem([
 				(new CDiv())->addClass('ht-shape'),
