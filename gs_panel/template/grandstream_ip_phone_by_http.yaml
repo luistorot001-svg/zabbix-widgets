@@ -8,7 +8,8 @@ zabbix_export:
       template: 'Grandstream IP Phone by HTTP'
       name: 'Grandstream IP Phone by HTTP'
       description: |
-        Grandstream (GXP16xx/17xx/21xx, GRP26xx, GXV34xx) consultado directo al teléfono, sin depender del conmutador. v1.8.10.
+        Grandstream (GXP16xx/17xx/21xx, GRP26xx, GXV34xx) consultado directo al teléfono, sin depender del conmutador. v1.8.11.
+        v1.8.11: el aviso de volumen de llamada cubre máximo o mínimo (nueva macro {$GS.VOLUME.CALL.MIN}=1).
         v1.8.10: "extensión no registrada" pasa de High a Average.
         v1.8.9: timeout 120 s; "API: errores" agrega el tiempo de cada petición (ms) cuando hay error, para ver cuál se cuelga.
         v1.8.8: "volumen de llamada al máximo" se cierra solo si el volumen deja de llegar 2 días (avisos viejos en GRP/GXP que nunca se cerraban).
@@ -1242,10 +1243,10 @@ zabbix_export:
               value: audio
           triggers:
             - uuid: 1b64c3f14fcb47cb8276674704a48583
-              expression: 'last(/Grandstream IP Phone by HTTP/gs.volume.call)>={$GS.VOLUME.CALL.MAX} and nodata(/Grandstream IP Phone by HTTP/gs.volume.call,2d)=0'
-              name: 'Grandstream {HOST.NAME}: volumen de llamada al máximo ({ITEM.LASTVALUE})'
+              expression: '(last(/Grandstream IP Phone by HTTP/gs.volume.call)>={$GS.VOLUME.CALL.MAX} or last(/Grandstream IP Phone by HTTP/gs.volume.call)<={$GS.VOLUME.CALL.MIN}) and nodata(/Grandstream IP Phone by HTTP/gs.volume.call,2d)=0'
+              name: 'Grandstream {HOST.NAME}: volumen de llamada en máximo o mínimo ({ITEM.LASTVALUE})'
               priority: INFO
-              description: 'Puede indicar que el usuario oye bajo (revisar calidad de audio) o provocar eco del lado remoto. Solo GXV34xx: si el item deja de recibir datos 2 días (por ejemplo, la IP ahora es un GRP o GXP), el aviso se cierra solo.'
+              description: 'Al máximo puede indicar que el usuario oye bajo (revisar calidad de audio) o provocar eco del lado remoto; al mínimo, que casi no se oye la llamada. Solo GXV34xx: si el item deja de recibir datos 2 días (por ejemplo, la IP ahora es un GRP o GXP), el aviso se cierra solo.'
               dependencies:
                 - name: 'Grandstream {HOST.NAME}: sin respuesta a ping'
                   expression: 'max(/Grandstream IP Phone by HTTP/icmpping[,3],5m)=0'
@@ -1596,6 +1597,9 @@ zabbix_export:
         - macro: '{$GS.VOLUME.CALL.MAX}'
           value: '8'
           description: 'Volumen de llamada que se considera "al máximo" (GXV3450: escala 1 a 8).'
+        - macro: '{$GS.VOLUME.CALL.MIN}'
+          value: '1'
+          description: 'Volumen de llamada que se considera "al mínimo" (GXV3450: escala 1 a 8).'
         - macro: '{$GS.WEBAPI.KEYS}'
           value: 'P2325:P2425:P2525:P2625'
           description: 'Claves a leer con api.values.get, separadas por dos puntos (Feature Key Sync de las cuentas 1 a 4).'

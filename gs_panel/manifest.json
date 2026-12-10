@@ -4,7 +4,7 @@
 	"type": "module",
 	"name": "Grandstream phone panel",
 	"namespace": "GsPanel",
-	"version": "2.4.2",
+	"version": "2.5.0",
 	"author": "luistorot001-svg",
 	"url": "https://github.com/luistorot001-svg/zabbix-widgets",
 	"description": "Status of Grandstream IP phones: availability, DND, SIP registration and problems. Read-only.",

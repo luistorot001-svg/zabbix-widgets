@@ -36,6 +36,7 @@ The item, trigger and macro descriptions inside the template are in Spanish.
 | `{$GS.WEBAPI.USER}` | `admin` | Phone web user |
 | `{$GS.INTERVAL}` | `6h` | Web query frequency |
 | `{$GS.TIMEOUT}` | `120s` | Maximum time for each web query |
+| `{$GS.VOLUME.CALL.MAX}` / `{$GS.VOLUME.CALL.MIN}` | `8` / `1` | Volumen de llamada que avisa (solo GXV) |
 | `{$GS.DND.MAX}` | `2h` | Time with DND on before alerting |
 | `{$GS.ICMP.LOSS.WARN}` / `{$GS.ICMP.RTT.WARN}` | `20` / `0.15` | Loss (%) and latency (s) thresholds |
 
