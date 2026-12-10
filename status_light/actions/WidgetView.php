@@ -105,10 +105,15 @@ class WidgetView extends CControllerDashboardWidgetView {
 	}
 
 	/**
-	 * Último valor del historial dentro del periodo "Max history display period" de la configuración.
+	 * Último valor del historial. Si "Sin datos después de (min)" es mayor que 0, se busca solo dentro
+	 * de ese tiempo (así puede ser más corto o más largo que el periodo global). Si es 0, se usa el
+	 * "Max history display period" de Administration › General › GUI (24 h por defecto).
 	 */
 	private function getLastValue(array $item): ?array {
-		$period = timeUnitToSeconds(CSettingsHelper::get(CSettingsHelper::HISTORY_PERIOD));
+		$nodata = (int) $this->fields_values['nodata_minutes'];
+		$period = $nodata > 0
+			? $nodata * 60
+			: timeUnitToSeconds(CSettingsHelper::get(CSettingsHelper::HISTORY_PERIOD));
 		$history = Manager::History()->getLastValues([$item], 1, $period);
 
 		return $history ? (reset($history)[0] ?? null) : null;

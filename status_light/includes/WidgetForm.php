@@ -118,7 +118,7 @@ class WidgetForm extends CWidgetForm {
 				(new CWidgetFieldColor('text_color', Widget::t('Color del texto', 'Text color')))->setDefault('FFFFFF')
 			)
 			->addField(
-				(new CWidgetFieldIntegerBox('nodata_minutes', Widget::t('Sin datos después de (min)', 'No data after (min)'), 0, 10080))->setDefault(0)
+				(new CWidgetFieldIntegerBox('nodata_minutes', Widget::t('Sin datos después de (min)', 'No data after (min)'), 0, Widget::NODATA_MAX))->setDefault(0)
 			)
 			->addField(
 				new CWidgetFieldCheckBox('blink_down', Widget::t('Parpadear en DOWN', 'Blink when DOWN'))

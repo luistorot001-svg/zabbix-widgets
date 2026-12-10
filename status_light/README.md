@@ -53,7 +53,7 @@ UP/DOWN/no data texts, they are shown as they are in any language.
 | **UP / DOWN / No data texts** | What is written in each state. For example `ONLINE`, `OFFLINE`, `ACTIVE`. | `UP`, `DOWN`, `NO DATA` |
 | **UP / DOWN / No data colors** | Color of each state. | green `1E9E4A`, red `D32F2F`, gray `7F8C8D` |
 | **Text color** | Text color in the *Full background* style. | white |
-| **No data after (min)** | If the last value is older than this, it shows as "no data". `0` disables it. | 0 |
+| **No data after (min)** | How long without new values counts as "no data". Examples: `10` = 10 min, `60` = 1 h, `1440` = 1 day, `4320` = 3 days (maximum 525600 = 365 days). With `0` it uses the *Max history display period* from *Administration › General › GUI* (24 h by default). | 0 |
 | **Blink when DOWN** | Makes the indicator blink when it is DOWN. | off |
 
 The widget is resized like any other: by dragging its corner in edit mode.
@@ -63,7 +63,7 @@ Clicking the light opens the item history (graph if numeric, values if text).
 
 ### How it picks the color
 
-1. If there is no data (or the data is older than *No data after*): **no data**.
+1. If there is no value within *No data after* (or, when it is `0`, within the *Max history display period*): **no data**.
 2. If the value is in *UP values*: **UP**.
 3. If *DOWN values* is empty, or the value is in that list: **DOWN**.
 4. Otherwise: **no data**.
@@ -100,6 +100,7 @@ MIT, see [LICENSE](../LICENSE).
 
 ## Changes
 
+- **1.2.0**: *No data after (min)* now controls the whole time without values that counts as "no data". Before, it could not go past 24 h (the global history period); now it accepts up to 365 days.
 - **1.1.1**: the module name in *Administration › General › Modules* is now in English (**Status light UP/DOWN**).
 - **1.1.0**: the widget and its form follow the user's language (Spanish or English).
 - **1.0.1**: all three *Show* boxes can be unchecked to see only the color.
