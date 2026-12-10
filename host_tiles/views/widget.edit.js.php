@@ -40,6 +40,10 @@ window.widget_host_tiles_form = new class {
 			}
 		};
 
+		toggle('.js-rounding', [
+			'<?= Widget::SHAPE_HEXAGON_ROUNDED ?>', '<?= Widget::SHAPE_ROUNDED ?>'
+		].includes(value('shape')));
+
 		for (const label of ['primary', 'secondary']) {
 			const shown = this._form.querySelector(`[name="show_${label}"][type="checkbox"]`)?.checked ?? true;
 			const is_value = value(`${label}_type`) === '<?= Widget::LABEL_TYPE_VALUE ?>';

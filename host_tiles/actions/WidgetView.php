@@ -114,6 +114,8 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$output['tiles'] = [
 			'items' => $tiles,
 			'shape' => (int) $f['shape'],
+			'rounding' => (int) $f['rounding'],
+			'spacing' => (int) $f['spacing'],
 			'name_fit' => (int) $f['name_fit'],
 			'truncated' => $this->total_items > self::MAX_TILES
 				? Widget::t('Se muestran '.self::MAX_TILES.' de '.$this->total_items.' ítems.',

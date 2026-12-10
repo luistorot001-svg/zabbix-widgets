@@ -36,6 +36,8 @@ Es un widget independiente escrito desde cero. No modifica ni reemplaza el Honey
 | Etiquetas de ítem | Filtra ítems por etiqueta. |
 | Mostrar equipos en mantenimiento | Apagado por defecto, igual que Honeycomb. |
 | Figura | Hexágonos, Hexágonos redondeados, Rectángulos o Rectángulos redondeados. Los rectángulos llenan todo el widget y son los que mejor muestran nombres largos. |
+| Redondeado (%) | Solo para hexágonos y rectángulos redondeados: radio de las esquinas como % del lado más corto de la celda (0–50, 12 por defecto). |
+| Espaciado (px) | Espacio entre figuras (0–50, 4 por defecto). |
 | Textos largos | **Ajustar a la figura** (varias líneas y letra más chica) o **Una línea (recortar)**. Aplica a etiquetas de Texto con tamaño Auto. |
 | Mostrar | Etiqueta principal y/o secundaria. Al menos una. |
 | Etiqueta principal / secundaria (Configuración avanzada) | **Tipo**: Texto o Valor. **Texto**: varias líneas y macros: `{HOST.NAME}`, `{HOST.HOST}`, `{HOST.IP}`, `{HOST.DNS}`, `{HOST.CONN}`, `{HOST.DESCRIPTION}`, `{ITEM.NAME}`, `{ITEM.KEY}`, `{ITEM.VALUE}`, `{ITEM.LASTVALUE}`, `{ITEM.UNITS}` e `{INVENTORY.*}` (por ejemplo `{INVENTORY.LOCATION}`). **Decimales**, **Mostrar unidades**, **Unidades** (vacío = las del ítem, con K, M, G) y **Posición** (antes o después del valor) para Valor. **Tamaño**: Auto, o Personalizado como % del área de texto de la celda. **Negrita** y **Color** (vacío = contraste automático). Por defecto: principal = Texto `{HOST.NAME}`, secundaria = Valor en negrita. Se aplican los mapeos de valores. |
@@ -49,6 +51,7 @@ oscuro para que se lea. Las celdas sin datos dentro del *Max history display per
 
 ## Cambios
 
+- **1.2.0**: *Redondeado (%)* para ajustar las esquinas de los hexágonos y rectángulos redondeados, y *Espaciado (px)* entre figuras.
 - **1.1.0**: etiquetas principal y secundaria como en Honeycomb (Texto con macros o Valor, decimales, unidades y posición, tamaño Auto o Personalizado, negrita, color) e interpolación de colores entre umbrales. Reemplazan las opciones *Etiqueta* y *Mostrar nombre / Mostrar valor* anteriores.
 - **1.0.0**: primera versión.
 

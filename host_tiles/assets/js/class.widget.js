@@ -37,9 +37,12 @@ class CWidgetHostTiles extends CWidget {
 
 		const is_hex = root.classList.contains('ht-hex');
 		const is_round_hex = root.classList.contains('ht-hex-round');
+		const is_round_rect = root.classList.contains('ht-round');
+		const rounding = Math.max(0, Math.min(50, Number(root.dataset.rounding ?? 12))) / 100;
+		const spacing = cells.length > 1 ? Math.max(0, Number(root.dataset.spacing ?? 4)) : 0;
 		const grid = is_hex
-			? CWidgetHostTiles._hexGrid(cells.length, width, height)
-			: CWidgetHostTiles._rectGrid(cells.length, width, height);
+			? CWidgetHostTiles._hexGrid(cells.length, width, height, spacing)
+			: CWidgetHostTiles._rectGrid(cells.length, width, height, spacing);
 
 		cells.forEach((cell, i) => {
 			const row = Math.floor(i / grid.columns);
@@ -69,7 +72,11 @@ class CWidgetHostTiles extends CWidget {
 			cell._ht_box = {w: text_w, h: text_h};
 
 			if (is_round_hex) {
-				cell.querySelector('.ht-shape').style.clipPath = `path('${CWidgetHostTiles._roundHexPath(box.w, box.h)}')`;
+				cell.querySelector('.ht-shape').style.clipPath =
+					`path('${CWidgetHostTiles._roundHexPath(box.w, box.h, rounding)}')`;
+			}
+			else if (is_round_rect) {
+				cell.querySelector('.ht-shape').style.borderRadius = `${Math.min(box.w, box.h) * rounding}px`;
 			}
 		});
 
@@ -79,9 +86,16 @@ class CWidgetHostTiles extends CWidget {
 	/**
 	 * Hexágono con punta arriba y esquinas redondeadas (curva en cada vértice), en píxeles de la celda.
 	 */
-	static _roundHexPath(w, h) {
+	static _roundHexPath(w, h, rounding) {
 		const points = [[w / 2, 0], [w, h / 4], [w, h * 3 / 4], [w / 2, h], [0, h * 3 / 4], [0, h / 4]];
-		const r = Math.min(w, h) * .12;
+
+		// Como máximo la mitad del lado más corto, para que las curvas de dos esquinas no se crucen.
+		const r = Math.min(Math.min(w, h) * rounding, h / 4 * .999);
+
+		if (r <= 0) {
+			return points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(' ') + ' Z';
+		}
+
 		const n = points.length;
 		const toward = (from, to) => {
 			const dx = to[0] - from[0];
@@ -108,8 +122,7 @@ class CWidgetHostTiles extends CWidget {
 	 * Rectángulos que llenan todo el widget. Se elige el número de columnas que da celdas más grandes,
 	 * con preferencia por celdas más anchas que altas (2:1), donde se lee mejor un nombre.
 	 */
-	static _rectGrid(count, width, height) {
-		const gap = count > 1 ? Math.max(2, Math.min(6, Math.min(width, height) / 60)) : 0;
+	static _rectGrid(count, width, height, gap) {
 		let best = null;
 
 		for (let columns = 1; columns <= count; columns++) {
@@ -143,8 +156,7 @@ class CWidgetHostTiles extends CWidget {
 	 * Panal de hexágonos con punta arriba; las filas impares se recorren media celda. Se elige el número de
 	 * columnas que da hexágonos más grandes y el panal queda centrado.
 	 */
-	static _hexGrid(count, width, height) {
-		const gap = count > 1 ? Math.max(2, Math.min(6, Math.min(width, height) / 60)) : 0;
+	static _hexGrid(count, width, height, gap) {
 		const ratio = 2 / Math.sqrt(3);
 		let best = null;
 
