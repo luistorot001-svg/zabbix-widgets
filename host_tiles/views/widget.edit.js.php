@@ -4,6 +4,8 @@
  *
  * @var CView $this
  */
+
+use Modules\HostTiles\Widget;
 ?>
 
 window.widget_host_tiles_form = new class {
@@ -19,5 +21,34 @@ window.widget_host_tiles_form = new class {
 		}
 
 		colorPalette.setThemeColors(thresholds_colors);
+
+		this._form.addEventListener('change', () => this.updateForm());
+		this.updateForm();
+	}
+
+	updateForm() {
+		const value = (name) => {
+			const element = this._form.querySelector(`[name="${name}"]:checked`)
+				?? this._form.querySelector(`[name="${name}"][type="hidden"]`);
+
+			return element !== null ? element.value : null;
+		};
+
+		const toggle = (selector, visible) => {
+			for (const element of this._form.querySelectorAll(selector)) {
+				element.style.display = visible ? '' : 'none';
+			}
+		};
+
+		for (const label of ['primary', 'secondary']) {
+			const shown = this._form.querySelector(`[name="show_${label}"][type="checkbox"]`)?.checked ?? true;
+			const is_value = value(`${label}_type`) === '<?= Widget::LABEL_TYPE_VALUE ?>';
+			const is_custom = value(`${label}_size_type`) === '<?= Widget::SIZE_CUSTOM ?>';
+
+			toggle(`.js-${label}-group`, shown);
+			toggle(`.js-${label}-text`, !is_value);
+			toggle(`.js-${label}-value`, is_value);
+			toggle(`.js-${label}-size`, is_custom);
+		}
 	}
 };

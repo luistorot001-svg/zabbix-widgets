@@ -20,11 +20,20 @@ class Widget extends CWidget {
 	public const FIT_WRAP = 0;
 	public const FIT_ONE_LINE = 1;
 
-	// Qué nombre se muestra.
-	public const LABEL_HOST = 0;
-	public const LABEL_ITEM = 1;
-	public const LABEL_HOST_ITEM = 2;
+	// Tipo de cada etiqueta (principal y secundaria).
+	public const LABEL_TYPE_TEXT = 0;
+	public const LABEL_TYPE_VALUE = 1;
 
+	// Tamaño de letra de cada etiqueta.
+	public const SIZE_AUTO = 0;
+	public const SIZE_CUSTOM = 1;
+
+	// Posición de las unidades.
+	public const UNITS_BEFORE = 0;
+	public const UNITS_AFTER = 1;
+
+	// Prefijos de los campos de cada etiqueta.
+	public const LABELS = ['primary', 'secondary'];
 
 	public function getDefaultName(): string {
 		return self::t('Mosaico de equipos', 'Host tiles');
