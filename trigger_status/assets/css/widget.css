@@ -1,0 +1,85 @@
+/* Widget Estado de triggers */
+.ts {
+	display: grid;
+	grid-auto-rows: minmax(0, 1fr);
+	gap: 3px;
+	height: 100%;
+	box-sizing: border-box;
+	padding: 2px 4px 4px;
+	container-type: size;
+	--ts-neutral-bg: #e3e8eb;
+	--ts-neutral-fg: #1f2c33;
+}
+
+html[color-scheme="dark"] .ts {
+	--ts-neutral-bg: #3b464d;
+	--ts-neutral-fg: #f2f2f2;
+}
+
+/* Fila de títulos más baja que las de números. */
+.ts-head-row {
+	grid-template-rows: auto;
+}
+
+.ts-head {
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	overflow: hidden;
+	padding: 0 4px 2px;
+	font-size: 12px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	opacity: .85;
+}
+
+.ts-row-label {
+	align-items: center;
+	justify-content: flex-start;
+	min-width: 50px;
+	padding-right: 8px;
+	font-weight: bold;
+}
+
+.ts-cell {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 0;
+	border-radius: 4px;
+	background: var(--ts-bg);
+	color: var(--ts-fg) !important;
+	text-decoration: none !important;
+	font-weight: bold;
+	font-size: clamp(12px, min(calc(52cqh / var(--ts-rows)), calc(30cqw / var(--ts-cols))), 64px);
+	line-height: 1;
+	transition: filter .12s;
+}
+
+.ts-cell:hover {
+	filter: brightness(1.12);
+}
+
+.ts-cell-neutral {
+	background: var(--ts-neutral-bg);
+	color: var(--ts-neutral-fg) !important;
+}
+
+.ts-zero {
+	opacity: .35;
+}
+
+/* Formulario: cada columna (Mostrar, Texto, Color) en una sola línea. */
+.form-grid .fields-group.ts-col-group {
+	display: grid;
+	grid-template-columns: max-content max-content max-content minmax(0, 1fr) max-content max-content;
+	column-gap: 8px;
+	align-items: center;
+}
+
+.form-grid .fields-group.ts-col-group > label,
+.form-grid .fields-group.ts-col-group > .form-field {
+	grid-column: auto;
+	margin: 0;
+	padding: 0;
+}

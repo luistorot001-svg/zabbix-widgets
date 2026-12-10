@@ -14,6 +14,8 @@ Módulos y widgets de frontend para **Zabbix 7.0 LTS**, libres para usar y adapt
 | [`state_timeline`](state_timeline/README.es.md) | Widget de dashboard | Línea de tiempo de estados: barra UP/DOWN/sin datos por ítem en el periodo, con % de disponibilidad |
 | [`group_status`](group_status/README.es.md) | Widget de dashboard | Estado por grupo: una tarjeta por grupo o equipo, del color de su problema más grave, con conteos y equipos OK |
 | [`gauge_bar`](gauge_bar/README.es.md) | Widget de dashboard | Indicador y barras: arcos o barras (degradado, básico, LCD) para uno o varios ítems, con colores por umbral |
+| [`host_tiles`](host_tiles/README.es.md) | Widget de dashboard | Mosaico de equipos: hexágonos, rectángulos o redondeados como Honeycomb, con nombres que se ajustan a la figura |
+| [`trigger_status`](trigger_status/README.es.md) | Widget de dashboard | Estado de triggers: tabla tipo Host availability con equipos o triggers en Problema / OK / Desconocido por patrón, grupo o severidad, con columnas y colores editables |
 | [`shortcut_widget`](shortcut_widget/README.es.md) | Widget de dashboard | Acceso directo con icono o logo y enlace opcional (otro dashboard, una página de Zabbix o una URL). Sin enlace sirve para poner un logo |
 | [`graphs_menu`](graphs_menu/README.es.md) | Módulo (menú) | Agrega **Monitoring › Graphs** debajo de Hosts, para abrir las gráficas a un clic |
 

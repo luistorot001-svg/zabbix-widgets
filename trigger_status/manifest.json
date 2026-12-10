@@ -1,0 +1,27 @@
+{
+	"manifest_version": 2.0,
+	"id": "trigger_status",
+	"type": "widget",
+	"name": "Trigger status",
+	"namespace": "TriggerStatus",
+	"version": "1.0.0",
+	"author": "luistorot001-svg",
+	"url": "https://github.com/luistorot001-svg/zabbix-widgets",
+	"description": "Host availability-style summary built from triggers: hosts or triggers in Problem, OK and Unknown per trigger pattern, host group or severity, with editable columns and colors.",
+	"widget": {
+		"js_class": "CWidgetTriggerStatus",
+		"size": {
+			"width": 24,
+			"height": 4
+		}
+	},
+	"actions": {
+		"widget.trigger_status.view": {
+			"class": "WidgetView"
+		}
+	},
+	"assets": {
+		"js": ["class.widget.js"],
+		"css": ["widget.css"]
+	}
+}
