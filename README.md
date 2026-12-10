@@ -18,6 +18,7 @@ Frontend modules and dashboard widgets for **Zabbix 7.0 LTS**, free to use and a
 | [`state_timeline`](state_timeline/) | Dashboard widget | State timeline: one UP / DOWN / no data bar per item for the period, with availability % |
 | [`group_status`](group_status/) | Dashboard widget | Group status: one tile per host group or host, colored by its worst active problem, with counts and hosts OK |
 | [`gauge_bar`](gauge_bar/) | Dashboard widget | Gauge and bar gauge: arc gauges or bars (gradient, basic, LCD) for one or more items, with threshold colors |
+| [`host_tiles`](host_tiles/) | Dashboard widget | Host tiles: Honeycomb-style hexagons, rectangles or rounded tiles whose names wrap and shrink to fit |
 | [`shortcut_widget`](shortcut_widget/) | Dashboard widget | Shortcut card with an icon or logo and an optional link (another dashboard, a Zabbix page or a URL). Without a link it works as a logo |
 | [`graphs_menu`](graphs_menu/) | Module (menu) | Adds **Monitoring › Graphs** below Hosts, to open graphs in one click |
 

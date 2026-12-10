@@ -1,0 +1,104 @@
+/* Widget Mosaico de equipos */
+.ht {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	--ht-default-bg: #dfe4e7;
+	--ht-default-fg: #1f2c33;
+}
+
+html[color-scheme="dark"] .ht {
+	--ht-default-bg: #3b464d;
+	--ht-default-fg: #f2f2f2;
+}
+
+.ht-cell {
+	position: absolute;
+	display: block;
+	color: var(--ht-fg, var(--ht-default-fg)) !important;
+	text-decoration: none !important;
+	transition: transform .12s ease-out;
+}
+
+.ht-cell:hover {
+	transform: scale(1.06);
+	z-index: 2;
+}
+
+.ht-shape {
+	position: absolute;
+	inset: 0;
+	background: var(--ht-bg, var(--ht-default-bg));
+}
+
+.ht-cell:hover .ht-shape {
+	filter: brightness(1.1);
+}
+
+.ht-hex .ht-shape {
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.ht-round .ht-shape {
+	border-radius: 12px;
+}
+
+.ht-nodata .ht-shape {
+	opacity: .55;
+}
+
+.ht-text {
+	position: absolute;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	text-align: center;
+}
+
+.ht-name,
+.ht-value {
+	width: 100%;
+	line-height: 1.15;
+	overflow: hidden;
+}
+
+.ht-name {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	overflow-wrap: normal;
+	flex-shrink: 0;
+}
+
+.ht-name.ht-break-any {
+	overflow-wrap: anywhere;
+}
+
+.ht-one-line .ht-name {
+	display: block;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.ht-value {
+	font-weight: bold;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	flex-shrink: 0;
+}
+
+.ht-nodata-text {
+	font-weight: normal;
+	opacity: .8;
+}
+
+.ht-note {
+	position: absolute;
+	right: 6px;
+	bottom: 2px;
+	z-index: 3;
+	font-size: 11px;
+	opacity: .7;
+}
