@@ -25,6 +25,8 @@ else {
 	$body = (new CDiv())
 		->addClass('ht')
 		->addClass($shape_class)
+		->setAttribute('data-rounding', $t['rounding'])
+		->setAttribute('data-spacing', $t['spacing'])
 		->addClass($t['name_fit'] === Widget::FIT_ONE_LINE ? 'ht-one-line' : 'ht-wrap');
 
 	foreach ($t['items'] as $tile) {

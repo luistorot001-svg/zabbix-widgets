@@ -109,6 +109,12 @@ $advanced
 		new CWidgetFieldRadioButtonListView($data['fields']['shape'])
 	)
 	->addField(
+		(new CWidgetFieldIntegerBoxView($data['fields']['rounding']))->addRowClass('js-rounding')
+	)
+	->addField(
+		new CWidgetFieldIntegerBoxView($data['fields']['spacing'])
+	)
+	->addField(
 		new CWidgetFieldRadioButtonListView($data['fields']['name_fit'])
 	)
 	->addFieldsGroup(

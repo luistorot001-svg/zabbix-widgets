@@ -113,6 +113,14 @@ class WidgetForm extends CWidgetForm {
 				]))->setDefault(Widget::SHAPE_HEXAGON)
 			)
 			->addField(
+				(new CWidgetFieldIntegerBox('rounding', Widget::t('Redondeado (%)', 'Rounding (%)'), 0, 50))
+					->setDefault(12)
+			)
+			->addField(
+				(new CWidgetFieldIntegerBox('spacing', Widget::t('Espaciado (px)', 'Spacing (px)'), 0, 50))
+					->setDefault(4)
+			)
+			->addField(
 				(new CWidgetFieldRadioButtonList('name_fit', Widget::t('Textos largos', 'Long texts'), [
 					Widget::FIT_WRAP => Widget::t('Ajustar a la figura', 'Fit to the shape'),
 					Widget::FIT_ONE_LINE => Widget::t('Una línea (recortar)', 'One line (cut)')
