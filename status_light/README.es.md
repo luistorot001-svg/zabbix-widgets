@@ -53,7 +53,7 @@ propios textos UP/DOWN/sin datos, se muestran tal cual en cualquier idioma.
 | **Textos UP / DOWN / sin datos** | Lo que se escribe en cada estado. Por ejemplo `ARRIBA`, `CAÍDO`, `ACTIVO`. | `UP`, `DOWN`, `SIN DATOS` |
 | **Colores UP / DOWN / sin datos** | Color de cada estado. | verde `1E9E4A`, rojo `D32F2F`, gris `7F8C8D` |
 | **Color del texto** | Color del texto en el estilo *Fondo completo*. | blanco |
-| **Sin datos después de (min)** | Si el último dato es más viejo que esto, se muestra como "sin datos". `0` lo desactiva. | 0 |
+| **Sin datos después de (min)** | Cuánto tiempo sin valores nuevos se considera "sin datos". Ejemplos: `10` = 10 min, `60` = 1 h, `1440` = 1 día, `4320` = 3 días (máximo 525600 = 365 días). Con `0` se usa el *Max history display period* de *Administration › General › GUI* (24 h por defecto). | 0 |
 | **Parpadear en DOWN** | Hace parpadear el indicador cuando está en DOWN. | apagado |
 
 El tamaño del widget se cambia como cualquier otro: arrastrando su esquina en modo edición.
@@ -63,7 +63,7 @@ Al hacer clic en el semáforo se abre el historial del ítem (gráfica si es num
 
 ### Cómo decide el color
 
-1. Si no hay ningún dato (o el dato es más viejo que *Sin datos después de*): **sin datos**.
+1. Si no hay ningún dato dentro de *Sin datos después de* (o, si está en `0`, dentro del *Max history display period*): **sin datos**.
 2. Si el valor está en *Valores UP*: **UP**.
 3. Si *Valores DOWN* está vacío, o el valor está en esa lista: **DOWN**.
 4. En otro caso: **sin datos**.
@@ -100,6 +100,7 @@ MIT, ver [LICENSE](../LICENSE).
 
 ## Cambios
 
+- **1.2.0**: *Sin datos después de (min)* controla todo el tiempo sin valores que se considera "sin datos". Antes no podía pasar de 24 h (el periodo global de historial); ahora acepta hasta 365 días.
 - **1.1.1**: el nombre del módulo en *Administration › General › Modules* pasa a inglés (**Status light UP/DOWN**).
 - **1.1.0**: el widget y su formulario siguen el idioma del usuario (español o inglés).
 - **1.0.1**: se pueden desmarcar las tres casillas de *Mostrar* para ver solo el color.

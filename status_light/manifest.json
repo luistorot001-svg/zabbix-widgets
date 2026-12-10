@@ -4,7 +4,7 @@
 	"type": "widget",
 	"name": "Status light UP/DOWN",
 	"namespace": "StatusLight",
-	"version": "1.1.1",
+	"version": "1.2.0",
 	"author": "luistorot001-svg",
 	"url": "https://github.com/luistorot001-svg/zabbix-widgets",
 	"description": "Traffic-light indicator for an item: green when up, red when down. Configurable colors, texts and size.",

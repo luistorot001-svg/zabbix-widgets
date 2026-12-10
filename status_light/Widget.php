@@ -16,6 +16,9 @@ class Widget extends CWidget {
 	public const STATE_UNKNOWN = 'unknown';
 
 	// Estilo de dibujo.
+	// Máximo de "Sin datos después de (min)": 365 días.
+	public const NODATA_MAX = 525600;
+
 	public const STYLE_FILL = 0;
 	public const STYLE_CIRCLE = 1;
 
