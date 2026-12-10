@@ -17,6 +17,7 @@ else {
 
 	$shape_class = [
 		Widget::SHAPE_HEXAGON => 'ht-hex',
+		Widget::SHAPE_HEXAGON_ROUNDED => 'ht-hex ht-hex-round',
 		Widget::SHAPE_RECTANGLE => 'ht-rect',
 		Widget::SHAPE_ROUNDED => 'ht-round'
 	][$t['shape']] ?? 'ht-hex';

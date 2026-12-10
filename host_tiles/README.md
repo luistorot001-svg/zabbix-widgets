@@ -4,7 +4,7 @@
 
 Dashboard widget for **Zabbix 7.0** that works like the built-in Honeycomb widget, with two additions:
 
-- **Shape**: hexagons, rectangles or rounded rectangles.
+- **Shape**: hexagons, rounded hexagons, rectangles or rounded rectangles.
 - **Long names fit the tile**: the name wraps onto several lines (breaking at spaces and after `- _ . / : @`)
   and its font shrinks until it fits inside the shape. If it still does not fit at the minimum size, the extra
   lines end with "…". You can also choose one line, cut with "…".
@@ -35,7 +35,7 @@ This is an independent widget written from scratch. It does not change or replac
 | Item patterns | Item names, `*` allowed (for example `*ICMP ping*` or `CPU*`). Required. |
 | Item tags | Filter items by tag. |
 | Show hosts in maintenance | Off by default, like Honeycomb. |
-| Shape | Hexagons, Rectangles or Rounded. Rectangles fill the whole widget and fit long names best. |
+| Shape | Hexagons, Rounded hexagons, Rectangles or Rounded rectangles. Rectangles fill the whole widget and fit long names best. |
 | Label | Host, Item, or Host: item. |
 | Long names | **Fit to the shape** (wrap and shrink) or **One line (cut)**. |
 | Show name / Show value | At least one must be on. |

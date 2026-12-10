@@ -14,6 +14,7 @@ class Widget extends CWidget {
 	public const SHAPE_HEXAGON = 0;
 	public const SHAPE_RECTANGLE = 1;
 	public const SHAPE_ROUNDED = 2;
+	public const SHAPE_HEXAGON_ROUNDED = 3;
 
 	// Cómo cabe el nombre.
 	public const FIT_WRAP = 0;

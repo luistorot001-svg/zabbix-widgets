@@ -36,6 +36,7 @@ class CWidgetHostTiles extends CWidget {
 		}
 
 		const is_hex = root.classList.contains('ht-hex');
+		const is_round_hex = root.classList.contains('ht-hex-round');
 		const grid = is_hex
 			? CWidgetHostTiles._hexGrid(cells.length, width, height)
 			: CWidgetHostTiles._rectGrid(cells.length, width, height);
@@ -66,9 +67,41 @@ class CWidgetHostTiles extends CWidget {
 			});
 
 			cell._ht_box = {w: text_w, h: text_h};
+
+			if (is_round_hex) {
+				cell.querySelector('.ht-shape').style.clipPath = `path('${CWidgetHostTiles._roundHexPath(box.w, box.h)}')`;
+			}
 		});
 
 		this._fitTexts(root, cells);
+	}
+
+	/**
+	 * Hexágono con punta arriba y esquinas redondeadas (curva en cada vértice), en píxeles de la celda.
+	 */
+	static _roundHexPath(w, h) {
+		const points = [[w / 2, 0], [w, h / 4], [w, h * 3 / 4], [w / 2, h], [0, h * 3 / 4], [0, h / 4]];
+		const r = Math.min(w, h) * .12;
+		const n = points.length;
+		const toward = (from, to) => {
+			const dx = to[0] - from[0];
+			const dy = to[1] - from[1];
+			const len = Math.hypot(dx, dy);
+
+			return [from[0] + dx / len * r, from[1] + dy / len * r];
+		};
+		const fmt = (p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
+
+		let d = '';
+
+		points.forEach((point, i) => {
+			const start = toward(point, points[(i + n - 1) % n]);
+			const end = toward(point, points[(i + 1) % n]);
+
+			d += `${i === 0 ? 'M' : 'L'}${fmt(start)} Q${fmt(point)} ${fmt(end)} `;
+		});
+
+		return `${d}Z`;
 	}
 
 	/**

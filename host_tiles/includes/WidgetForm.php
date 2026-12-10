@@ -90,8 +90,9 @@ class WidgetForm extends CWidgetForm {
 			->addField(
 				(new CWidgetFieldRadioButtonList('shape', Widget::t('Figura', 'Shape'), [
 					Widget::SHAPE_HEXAGON => Widget::t('Hexágonos', 'Hexagons'),
+					Widget::SHAPE_HEXAGON_ROUNDED => Widget::t('Hexágonos redondeados', 'Rounded hexagons'),
 					Widget::SHAPE_RECTANGLE => Widget::t('Rectángulos', 'Rectangles'),
-					Widget::SHAPE_ROUNDED => Widget::t('Redondeados', 'Rounded')
+					Widget::SHAPE_ROUNDED => Widget::t('Rectángulos redondeados', 'Rounded rectangles')
 				]))->setDefault(Widget::SHAPE_HEXAGON)
 			)
 			->addField(

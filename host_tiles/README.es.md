@@ -4,7 +4,7 @@
 
 Widget de dashboard para **Zabbix 7.0** que funciona como el widget Honeycomb de Zabbix, con dos cosas más:
 
-- **Figura**: hexágonos, rectángulos o rectángulos redondeados.
+- **Figura**: hexágonos, hexágonos redondeados, rectángulos o rectángulos redondeados.
 - **Los nombres largos se ajustan a la figura**: el nombre se parte en varias líneas (en los espacios y
   después de `- _ . / : @`) y la letra se achica hasta que cabe dentro de la figura. Si ni con la letra mínima
   cabe, las líneas que sobran terminan en "…". También puedes elegir una sola línea, recortada con "…".
@@ -35,7 +35,7 @@ Es un widget independiente escrito desde cero. No modifica ni reemplaza el Honey
 | Patrones de ítem | Nombres de ítem, acepta `*` (por ejemplo `*ICMP ping*` o `CPU*`). Obligatorio. |
 | Etiquetas de ítem | Filtra ítems por etiqueta. |
 | Mostrar equipos en mantenimiento | Apagado por defecto, igual que Honeycomb. |
-| Figura | Hexágonos, Rectángulos o Redondeados. Los rectángulos llenan todo el widget y son los que mejor muestran nombres largos. |
+| Figura | Hexágonos, Hexágonos redondeados, Rectángulos o Rectángulos redondeados. Los rectángulos llenan todo el widget y son los que mejor muestran nombres largos. |
 | Etiqueta | Equipo, Ítem, o Equipo: ítem. |
 | Nombres largos | **Ajustar a la figura** (varias líneas y letra más chica) o **Una línea (recortar)**. |
 | Mostrar nombre / Mostrar valor | Al menos uno debe estar marcado. |
